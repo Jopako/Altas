@@ -1,9 +1,22 @@
-import { useEffect, useMemo } from "react";
-import { MapContainer, GeoJSON, Polygon, Polyline, ImageOverlay, useMap } from "react-leaflet";
+import { Fragment, useEffect } from "react";
+import { MapContainer, GeoJSON, Polygon, Polyline, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { lineStringToPolygon } from "../../lib/graph";
-import { DEFAULT_AREA_STYLE } from "../../lib/mapConstants";
+import {
+  AUTO_CORRIDOR_HALF_WIDTH,
+  lineStringToPolygon,
+} from "../../lib/graph/geoMath";
+import {
+  AUTO_CORRIDOR_STYLE,
+  DEFAULT_AREA_STYLE,
+  DEFAULT_CORRIDOR_LINE_STYLE,
+  DEFAULT_CORRIDOR_STYLE,
+  DEFAULT_POINT_STYLE,
+} from "../../lib/mapConstants";
+import {
+  getRotatedBlockBounds,
+} from "../../lib/blockTransform";
+import { RotatedImageOverlay } from "./RotatedImageOverlay";
 
 const coordsToLatLng = ([x, y]) => L.latLng(y, x);
 
@@ -72,8 +85,15 @@ export function MapThumbPreview({ map, theme }) {
   );
   const pontos = featuresList.filter((f) => f.geometry?.type === "Point");
 
-  const featureCollection = { type: "FeatureCollection", features: featuresList };
-  const bounds = useMemo(() => computeBounds(featureCollection), [featureCollection]);
+  const savedBounds = Array.isArray(map?.bounds) && map.bounds.length === 2
+    ? L.latLngBounds(getRotatedBlockBounds(map.bounds, map.rotation))
+    : null;
+  const bounds = savedBounds?.isValid()
+    ? savedBounds
+    : computeBounds({ features: featuresList });
+  const imageBounds = Array.isArray(map?.bounds) && map.bounds.length === 2
+    ? L.latLngBounds(map.bounds)
+    : bounds;
 
   if (!featuresList.length && !map?.imageUrl) return null;
 
@@ -99,31 +119,46 @@ export function MapThumbPreview({ map, theme }) {
     >
       <AutoFit bounds={bounds} />
 
-      {/* Só desenha a imagem se o bounds calculado for válido */}
+      {/* Usa os limites originais do bloco para manter a planta alinhada às feições. */}
       {map?.imageUrl && bounds && bounds.isValid() && (
-        <ImageOverlay url={map.imageUrl} bounds={bounds} opacity={1} />
+        <RotatedImageOverlay
+          key={`thumb-${map.rotation || 0}`}
+          url={map.imageUrl}
+          bounds={imageBounds}
+          opacity={1}
+          rotation={map.rotation}
+        />
       )}
 
       {corredores.map((f, i) => {
-        const coords = f.geometry?.type === "Polygon" ? f.geometry.coordinates[0] : f.geometry?.coordinates;
-        if (!coords || coords.length < 2) return null;
-        const largura = f.properties?.largura || 60;
-        const poly = f.geometry?.type === "Polygon" ? f.geometry : lineStringToPolygon(coords, largura / 2);
-        if (!poly) return null;
+        if (f.geometry?.type === "Polygon") {
+          return (
+            <Polygon
+              key={`corr-area-${f.properties?.id || i}`}
+              positions={f.geometry.coordinates.map((ring) => ring.map(([x, y]) => [y, x]))}
+              pathOptions={DEFAULT_CORRIDOR_STYLE}
+            />
+          );
+        }
+
+        if (f.geometry?.type !== "LineString" || f.geometry.coordinates.length < 2) return null;
 
         return (
-          <div key={`corr-${f.properties?.id || i}`}>
+          <Fragment
+            key={`corr-axis-${f.properties?.id || i}`}
+          >
             <Polygon
-              positions={poly.coordinates[0].map(([x, y]) => [y, x])}
-              pathOptions={{ color: "#FFFFFF", weight: 1, fillColor: "#FFFFFF", fillOpacity: 1, lineCap: "round", lineJoin: "round" }}
+              positions={lineStringToPolygon(
+                f.geometry.coordinates,
+                AUTO_CORRIDOR_HALF_WIDTH
+              ).coordinates[0].map(([x, y]) => [y, x])}
+              pathOptions={AUTO_CORRIDOR_STYLE}
             />
-            {f.geometry?.type === "LineString" && (
-              <Polyline
-                positions={coords.map(([x, y]) => [y, x])}
-                pathOptions={{ color: "#6a81a5", weight: 2, opacity: 0.6, dashArray: "4 6" }}
-              />
-            )}
-          </div>
+            <Polyline
+              positions={f.geometry.coordinates.map(([x, y]) => [y, x])}
+              pathOptions={DEFAULT_CORRIDOR_LINE_STYLE}
+            />
+          </Fragment>
         );
       })}
 
@@ -131,7 +166,7 @@ export function MapThumbPreview({ map, theme }) {
         <Polygon
           key={`area-${f.properties?.id || i}`}
           positions={f.geometry.coordinates[0].map(([x, y]) => [y, x])}
-          pathOptions={{ ...DEFAULT_AREA_STYLE, fillOpacity: 0.8 }}
+          pathOptions={DEFAULT_AREA_STYLE}
         />
       ))}
 
@@ -141,7 +176,8 @@ export function MapThumbPreview({ map, theme }) {
           coordsToLatLng={coordsToLatLng}
           pointToLayer={(_f, latlng) =>
             L.circleMarker(latlng, {
-              radius: 3, color: "#3B82F6", weight: 2, fillColor: "#FFFFFF", fillOpacity: 1,
+              ...DEFAULT_POINT_STYLE,
+              radius: 4,
             })
           }
         />

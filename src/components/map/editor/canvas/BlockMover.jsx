@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
-import { Rectangle, useMap } from "react-leaflet";
+import { Polygon, useMap } from "react-leaflet";
 import L from "leaflet";
+import { getRotatedBlockCorners } from "../../../../lib/blockTransform";
 
-/** Retângulo arrastável do bloco ativo. */
-export function BlockMover({ blockBounds, activeBlockId, onBlockMove, setIsMovingBlock }) {
+/** Contorno arrastável do bloco ativo, incluindo sua rotação. */
+export function BlockMover({ blockBounds, rotation = 0, activeBlockId, onBlockMove, setIsMovingBlock }) {
   const map = useMap();
   const rectRef = useRef(null);
   const dragState = useRef(null);
@@ -22,19 +23,16 @@ export function BlockMover({ blockBounds, activeBlockId, onBlockMove, setIsMovin
       L.DomEvent.stopPropagation(e);
       L.DomEvent.preventDefault(e);
 
-      map.dragging.disable();
-      if (map.scrollWheelZoom) map.scrollWheelZoom.disable();
-
       const latlng = e.latlng;
       if (!latlng) return;
+
+      map.dragging.disable();
+      if (map.scrollWheelZoom) map.scrollWheelZoom.disable();
 
       dragState.current = {
         startLat: latlng.lat,
         startLng: latlng.lng,
-        initialBounds: [
-          [blockBounds[0][0], blockBounds[0][1]],
-          [blockBounds[1][0], blockBounds[1][1]],
-        ],
+        initialCorners: getRotatedBlockCorners(blockBounds, rotation),
       };
     };
 
@@ -43,13 +41,12 @@ export function BlockMover({ blockBounds, activeBlockId, onBlockMove, setIsMovin
       const latlng = e.latlng;
       if (!latlng) return;
 
-      const { startLat, startLng, initialBounds } = dragState.current;
+      const { startLat, startLng, initialCorners } = dragState.current;
       const dy = latlng.lat - startLat;
       const dx = latlng.lng - startLng;
 
-      layer.setBounds([
-        [initialBounds[0][0] + dy, initialBounds[0][1] + dx],
-        [initialBounds[1][0] + dy, initialBounds[1][1] + dx],
+      layer.setLatLngs([
+        initialCorners.map(([x, y]) => L.latLng(y + dy, x + dx)),
       ]);
     };
 
@@ -57,14 +54,14 @@ export function BlockMover({ blockBounds, activeBlockId, onBlockMove, setIsMovin
       if (!dragState.current) return;
 
       const latlng = e.latlng;
-      const { startLat, startLng, initialBounds } = dragState.current;
+      const { startLat, startLng, initialCorners } = dragState.current;
       dragState.current = null;
 
       map.dragging.enable();
       if (map.scrollWheelZoom) map.scrollWheelZoom.enable();
 
       if (!latlng) {
-        layer.setBounds(initialBounds);
+        layer.setLatLngs([initialCorners.map(([x, y]) => L.latLng(y, x))]);
         return;
       }
 
@@ -72,7 +69,7 @@ export function BlockMover({ blockBounds, activeBlockId, onBlockMove, setIsMovin
       const dx = latlng.lng - startLng;
 
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) {
-        layer.setBounds(initialBounds);
+        layer.setLatLngs([initialCorners.map(([x, y]) => L.latLng(y, x))]);
         return;
       }
 
@@ -80,7 +77,7 @@ export function BlockMover({ blockBounds, activeBlockId, onBlockMove, setIsMovin
       if (success) {
         setIsMovingBlock?.(false);
       } else {
-        layer.setBounds(initialBounds);
+        layer.setLatLngs([initialCorners.map(([x, y]) => L.latLng(y, x))]);
       }
     };
 
@@ -94,14 +91,14 @@ export function BlockMover({ blockBounds, activeBlockId, onBlockMove, setIsMovin
       map.off("mouseup", onUp);
       map.dragging.enable();
     };
-  }, [map, blockBounds, activeBlockId, onBlockMove, setIsMovingBlock]);
+  }, [map, blockBounds, rotation, activeBlockId, onBlockMove, setIsMovingBlock]);
 
   if (!blockBounds) return null;
 
   return (
-    <Rectangle
+    <Polygon
       ref={rectRef}
-      bounds={blockBounds}
+      positions={getRotatedBlockCorners(blockBounds, rotation).map(([x, y]) => [y, x])}
       pathOptions={{
         color: "#F59E0B",
         weight: 3,

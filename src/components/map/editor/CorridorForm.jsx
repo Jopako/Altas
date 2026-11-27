@@ -1,13 +1,11 @@
 /**
- * CorridorForm — Formulário para edição de propriedades do corredor (largura da faixa e acessibilidade).
+ * CorridorForm — Formulário para editar acessibilidade do eixo navegável do corredor.
  */
 import { AccentButton } from "../../ui/AccentButton";
 import { GhostButton } from "../../ui/GhostButton";
 
 export function CorridorForm({
   theme,
-  poiLargura,
-  setPoiLargura,
   poiAcessivel,
   setPoiAcessivel,
   onSave,
@@ -22,27 +20,9 @@ export function CorridorForm({
           Corredor
         </p>
 
-        <div className="mt-4">
-          <label className={`block text-sm font-bold mb-2 ${isDark ? 'text-white' : 'text-[#1B2F55]'}`}>
-            Largura da faixa: <span className="text-[#F59E0B]">{poiLargura}px</span>
-          </label>
-          <input
-            type="range"
-            min="20"
-            max="200"
-            step="5"
-            value={poiLargura}
-            onChange={(e) => setPoiLargura(Number(e.target.value))}
-            className="w-full accent-[#F59E0B] cursor-pointer"
-          />
-          <div className="flex justify-between mt-1">
-            <span className={`text-[10px] ${isDark ? 'text-white/40' : 'text-[#1B2F55]/40'}`}>20</span>
-            <span className={`text-[10px] ${isDark ? 'text-white/40' : 'text-[#1B2F55]/40'}`}>200</span>
-          </div>
-          <p className={`text-[11px] mt-2 ${isDark ? 'text-white/40' : 'text-[#1B2F55]/40'}`}>
-            A faixa aparece em tempo real no mapa. A rota sempre segue o eixo.
-          </p>
-        </div>
+        <p className={`mt-3 text-xs leading-relaxed ${isDark ? 'text-white/55' : 'text-[#1B2F55]/55'}`}>
+          A borda do corredor é gerada automaticamente a partir desta linha. Desenhe o eixo pelo caminho livre; corredores próximos se conectam quando suas faixas se encontram.
+        </p>
 
         <label className="flex items-center gap-2 mt-4 cursor-pointer select-none">
           <input

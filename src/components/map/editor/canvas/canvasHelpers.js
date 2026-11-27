@@ -1,4 +1,5 @@
 import { MAP_BOUNDS } from "../../../../lib/mapConstants";
+import { getRotatedBlockBounds } from "../../../../lib/blockTransform";
 
 /** Calcula bounds que envolvem todos os blocos do workspace */
 export function computeWorkspaceBounds(blockMeta) {
@@ -6,7 +7,7 @@ export function computeWorkspaceBounds(blockMeta) {
   let minY = Infinity, minX = Infinity, maxY = -Infinity, maxX = -Infinity;
   let hasAny = false;
   for (const meta of Object.values(blockMeta)) {
-    const b = meta?.bounds;
+    const b = meta?.bounds && getRotatedBlockBounds(meta.bounds, meta.rotation);
     if (!b || !Array.isArray(b) || b.length !== 2) continue;
     hasAny = true;
     minY = Math.min(minY, b[0][0], b[1][0]);
@@ -47,6 +48,7 @@ export function buildImageOverlays({ blockMeta, activeBlockId, isMovingBlock, is
       id,
       url: meta.imageUrl,
       bounds: meta.bounds,
+      rotation: meta.rotation || 0,
       opacity: id === activeBlockId ? 1 : 0.55,
       zIndex: id === activeBlockId ? 200 : 100,
     }));
@@ -56,12 +58,20 @@ export function buildImageOverlays({ blockMeta, activeBlockId, isMovingBlock, is
       id,
       url: meta.imageUrl,
       bounds: meta.bounds,
+      rotation: meta.rotation || 0,
       opacity: 0.25, // bem esmaecido, só referência
       zIndex: 100,
     }));
   }
   if (imageUrl && blockBounds) {
-    return [{ id: activeBlockId, url: imageUrl, bounds: blockBounds, opacity: 1, zIndex: 200 }];
+    return [{
+      id: activeBlockId,
+      url: imageUrl,
+      bounds: blockBounds,
+      rotation: blockMeta?.[activeBlockId]?.rotation || 0,
+      opacity: 1,
+      zIndex: 200,
+    }];
   }
   return [];
 }

@@ -6,16 +6,13 @@ export function FocusPoi({ poi }) {
   const map = useMap();
   useEffect(() => {
     if (!poi) return;
-    let center;
-    try { center = getFeatureCenter(poi); } catch (err) { return; }
+    const center = getFeatureCenter(poi);
     if (!center) return;
     const lat = Number(center.lat);
     const lng = Number(center.lng);
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
 
-    try {
-      map.panTo([lat, lng], { animate: true, duration: 0.5 });
-    } catch (err) {}
+    map.panTo([lat, lng], { animate: true, duration: 0.5 });
   }, [poi, map]);
   return null;
 }

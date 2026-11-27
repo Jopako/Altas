@@ -4,31 +4,31 @@
 import L from "leaflet";
 
 export const areaShapeOptions = {
-  color: '#00d4ff',
-  weight: 3,
+  color: '#2563eb',
+  weight: 2,
   opacity: 0.95,
-  fillColor: '#00d4ff',
-  fillOpacity: 0.22,
+  fillColor: '#60a5fa',
+  fillOpacity: 0.16,
 };
 
 export const selectedShapeOptions = {
-  color: '#ffcc00',
-  weight: 4,
+  color: '#d97706',
+  weight: 3,
   opacity: 1,
-  fillColor: '#ffcc00',
-  fillOpacity: 0.28,
+  fillColor: '#fbbf24',
+  fillOpacity: 0.24,
 };
 
 export const pathShapeOptions = {
-  color: '#2563eb',
-  weight: 4,
+  color: '#1d4ed8',
+  weight: 3,
   opacity: 0.9,
-  dashArray: '6 8',
+  dashArray: '5 7',
 };
 
 export const selectedPathShapeOptions = {
-  color: '#ffcc00',
-  weight: 5,
+  color: '#d97706',
+  weight: 4,
   opacity: 1,
   dashArray: '6 8',
 };

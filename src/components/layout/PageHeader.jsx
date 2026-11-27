@@ -146,7 +146,7 @@ export function PageHeader({ theme, setTheme, actions }) {
 
         {/* Botão de Tema */}
         <button
-          className={`h-9 w-9 rounded-full grid place-items-center transition-colors cursor-pointer shrink-0 ${
+          className={`h-11 w-11 rounded-full grid place-items-center transition-colors cursor-pointer shrink-0 ${
             theme === "dark"
               ? "bg-[#4A7FD4] hover:bg-[#3f6fba] ring-1 ring-white/15 text-white"
               : "bg-[#4A7FD4] hover:bg-[#3f6fba] ring-1 ring-[#2F5EA8]/20 text-white"
@@ -172,7 +172,7 @@ export function PageHeader({ theme, setTheme, actions }) {
         <button
           type="button"
           onClick={() => setMobileNavOpen((prev) => !prev)}
-          className={`md:hidden h-9 w-9 rounded-lg flex items-center justify-center cursor-pointer ${
+          className={`md:hidden h-11 w-11 rounded-lg flex items-center justify-center cursor-pointer ${
             theme === "dark" ? "text-white bg-white/10" : "text-[#1B2F55] bg-[#1B2F55]/10"
           }`}
           aria-label={mobileNavOpen ? "Fechar menu" : "Abrir menu"}

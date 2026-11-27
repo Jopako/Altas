@@ -9,36 +9,52 @@ function HomePage() {
 
   return (
     <PageLayout theme={theme} background={<HomeBackground theme={theme} />}>
+      <a className="skip-link" href="#main-content">
+        Pular para o conteúdo principal
+      </a>
       <PageHeader theme={theme} setTheme={setTheme} />
 
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-6">
-        <div className="w-full max-w-[760px] py-10 sm:py-12 md:py-14">
+      <main
+        id="main-content"
+        tabIndex="-1"
+        className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-5 sm:px-6"
+      >
+        <div className="w-full max-w-[800px] py-8 sm:py-12 md:py-14">
           <p
-            className={`text-[10px] font-semibold tracking-[0.28em] uppercase mb-6 ${
+            className={`text-xs sm:text-sm font-semibold tracking-[0.16em] sm:tracking-[0.2em] uppercase mb-5 ${
               theme === "dark" ? "text-white/45" : "text-[#1B2F55]/50"
             }`}
           >
-            mapeamento institucional
+            Mapeamento institucional inclusivo
           </p>
           <h1
-            className={`font-extrabold text-[clamp(2rem,4.6vw,52px)] leading-[1.08] tracking-[-0.02em] mx-auto ${
+            className={`font-extrabold text-[clamp(2rem,5vw,56px)] leading-[1.12] tracking-[-0.02em] mx-auto ${
               theme === "dark" ? "text-white" : "text-[#182A4C]"
             }`}
           >
-            ALTAS - o seu sistema
-            <br className="hidden sm:block" /> de mapeamento institucional
+            Mapeamento institucional acessível a todas as pessoas
           </h1>
           <p
-            className={`mt-8 text-[14px] sm:text-[15px] md:text-[16px] leading-[2] max-w-[560px] mx-auto ${
+            className={`mt-6 sm:mt-8 text-base sm:text-lg leading-[1.8] max-w-[640px] mx-auto ${
               theme === "dark" ? "text-white/80" : "text-[#1B2F55]/70"
             }`}
           >
-            No sistema ALTAS você pode navegar pelas plantas da sua instituição,
-            visualizar locais cadastrados ou adicionar novas informações.
+            O ALTAS ajuda estudantes, profissionais e visitantes a encontrar e
+            conhecer os espaços da instituição. Acreditamos que informação
+            clara e acesso aos ambientes são parte essencial da inclusão.
+          </p>
+          <p
+            className={`mt-4 text-base leading-[1.8] max-w-[640px] mx-auto ${
+              theme === "dark" ? "text-white/80" : "text-[#1B2F55]/70"
+            }`}
+          >
+            Estamos aprimorando a experiência com base nas diretrizes de
+            acessibilidade W3C/WCAG, considerando navegação por teclado,
+            legibilidade e diferentes dispositivos e necessidades.
           </p>
           <div className="mt-8">
             <button
-              className={`text-white font-semibold px-8 py-3 rounded-full text-[13px] transition-colors cursor-pointer ${
+              className={`w-full sm:w-auto min-h-12 text-white font-semibold px-8 py-3 rounded-full text-base transition-colors cursor-pointer ${
                 theme === "dark"
                   ? "bg-[#2563EB] hover:bg-[#1d4ed8]"
                   : "bg-[#3F64A6] hover:bg-[#2F5EA8]"

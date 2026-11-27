@@ -10,6 +10,8 @@ import { GhostButton } from "../../ui/GhostButton";
 export function PoiForm({
   theme,
   selectedLayerKind,
+  activeTool,
+  setActiveTool,
   selectedBlockId,
   poiId,
   poiName,
@@ -21,6 +23,8 @@ export function PoiForm({
   availablePois = [],
   poiGallery,
   setPoiGallery,
+  entryPoints = [],
+  setEntryPoints,
   onPhotoUpload,
   onSave,
   onCancel,
@@ -109,8 +113,75 @@ export function PoiForm({
           <option value="escada">Escada</option>
           <option value="elevador">Elevador</option>
           <option value="outro">Outro</option>
+          {selectedLayerKind === 'area' && (
+            <option value="corredor">Área de corredor (visual)</option>
+          )}
         </select>
       </div>
+
+      {selectedLayerKind === 'area' && poiTipo === 'corredor' && (
+        <p className={`rounded-xl border p-3 text-xs leading-relaxed ${
+          isDark ? 'border-white/10 bg-white/5 text-white/70' : 'border-[#1B2F55]/15 bg-blue-50 text-[#1B2F55]/75'
+        }`}>
+          Esta área é somente visual e não participa do cálculo de rotas. Desenhe o eixo do corredor separadamente para navegação.
+        </p>
+      )}
+
+      {selectedLayerKind === 'area' && poiTipo !== 'corredor' && (
+        <div className={`p-3 rounded-xl border ${
+          isDark ? 'bg-blue-950/20 border-blue-500/30' : 'bg-blue-50/80 border-blue-200'
+        }`}>
+          <p className={`${labelStyle} font-bold`}>Acesso à sala</p>
+          <p className="mt-1 text-xs leading-relaxed opacity-75">
+            Clique próximo ao vão da porta que liga este local ao corredor. O ponto será ajustado à borda da sala e usado pela rota.
+          </p>
+          <button
+            type="button"
+            onClick={() => setActiveTool(activeTool === 'entry' ? 'select' : 'entry')}
+            aria-pressed={activeTool === 'entry'}
+            className={`w-full mt-3 min-h-11 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+              activeTool === 'entry'
+                ? 'bg-[#D97706] text-white'
+                : isDark
+                  ? 'bg-white/10 text-white hover:bg-white/15'
+                  : 'bg-white text-[#1B2F55] hover:bg-blue-100'
+            }`}
+          >
+            {activeTool === 'entry'
+              ? 'Clique na nova entrada…'
+              : entryPoints.length
+                ? 'Adicionar outro acesso'
+                : 'Marcar ponto de acesso'}
+          </button>
+          {entryPoints.length > 0 && (
+            <ul className="mt-3 space-y-2">
+              {entryPoints.map((point, index) => (
+                <li
+                  key={`${point[0]}-${point[1]}-${index}`}
+                  className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-xs ${
+                    isDark ? 'bg-white/5 text-white/80' : 'bg-white text-[#1B2F55]/80'
+                  }`}
+                >
+                  <span>Acesso {index + 1}</span>
+                  <button
+                    type="button"
+                    aria-label={`Remover acesso ${index + 1}`}
+                    onClick={() => setEntryPoints((current) => current.filter((_, i) => i !== index))}
+                    className="min-h-8 px-2 underline"
+                  >
+                    Remover
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p aria-live="polite" className={`mt-2 text-xs ${isDark ? 'text-white/70' : 'text-[#1B2F55]/70'}`}>
+            {entryPoints.length
+              ? `${entryPoints.length} ${entryPoints.length === 1 ? 'acesso marcado.' : 'acessos marcados.'}`
+              : 'Nenhum ponto de acesso marcado.'}
+          </p>
+        </div>
+      )}
 
       {/* CONECTA PARA (Transição Multi-piso: Escadas e Elevadores) */}
       {(poiTipo === 'escada' || poiTipo === 'elevador') && (

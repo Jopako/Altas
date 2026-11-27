@@ -7,12 +7,9 @@ export function FitBoundsOnMode({ bounds, trigger }) {
   useEffect(() => {
     if (!bounds) return;
     const t = setTimeout(() => {
-      try {
-        map.fitBounds(bounds, { padding: [40, 40], animate: false });
-      } catch (_) {}
+      map.fitBounds(bounds, { padding: [40, 40], animate: false });
     }, 50);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, trigger]);
+  }, [map, bounds, trigger]);
   return null;
 }

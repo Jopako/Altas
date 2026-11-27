@@ -17,7 +17,7 @@ export default function AuthCallback() {
       window.history.replaceState({}, '', '/auth/callback');
     }
     navigate('/admin/maps', { replace: true });
-  }, []);
+  }, [navigate, searchParams]);
 
   return (
     <div className="flex h-screen items-center justify-center bg-[#0b1a30] text-white">

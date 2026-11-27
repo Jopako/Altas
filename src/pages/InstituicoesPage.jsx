@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom";
 import { PageLayout } from "../components/layout/PageLayout";
 import { PageHeader } from "../components/layout/PageHeader"; 
 import { useTheme } from "../hooks/useTheme";
@@ -6,7 +5,6 @@ import LagoImage from "../assets/imgs/lago.jpeg";
 import LogosImage from "../assets/imgs/logos.webp";
 
 const InstituicoesPage = () => {
-  const navigate = useNavigate();
   const [theme, setTheme] = useTheme();
 
   return (

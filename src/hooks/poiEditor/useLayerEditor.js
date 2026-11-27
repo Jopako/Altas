@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import L from "leaflet";
 import { getLayerKind, applyDefaultLayerStyle, applySelectedLayerStyle } from "../../components/map/editor/layerStyles";
+import { normalizeEntryPoints } from "../../lib/entryPoints";
 
 export function useLayerEditor(selectedBlockId) {
   const [selectedLayerKey, setSelectedLayerKey] = useState(null);
@@ -11,7 +11,7 @@ export function useLayerEditor(selectedBlockId) {
   const [poiConectaPara, setPoiConectaPara] = useState("");
   const [poiGallery, setPoiGallery] = useState([]);
   const [poiAcessivel, setPoiAcessivel] = useState(true);
-  const [poiLargura, setPoiLargura] = useState(60);
+  const [entryPoints, setEntryPoints] = useState([]);
 
   const selectedLayerRef = useRef(null);
   const selectLayerHandlerRef = useRef(() => {});
@@ -43,7 +43,7 @@ export function useLayerEditor(selectedBlockId) {
     setPoiConectaPara(props.conectaPara || '');
     setPoiGallery(props.gallery || (props.photoUrl ? [{ photo: props.photoUrl, description: props.description || '' }] : []));
     setPoiAcessivel(props.acessivel !== false);
-    setPoiLargura(props.largura ?? 60);
+    setEntryPoints(normalizeEntryPoints(props));
   }
 
   useEffect(() => {
@@ -60,7 +60,7 @@ export function useLayerEditor(selectedBlockId) {
     setPoiConectaPara('');
     setPoiGallery([]);
     setPoiAcessivel(true);
-    setPoiLargura(60);
+    setEntryPoints([]);
   }
 
   function applyPoiChanges() {
@@ -76,7 +76,7 @@ export function useLayerEditor(selectedBlockId) {
           type: 'LineString',
           coordinates: layer.getLatLngs().map((p) => [p.lng, p.lat]),
         },
-        properties: { id: poiId, kind: 'edge', blockId: selectedBlockId, acessivel: poiAcessivel, largura: poiLargura },
+        properties: { id: poiId, kind: 'edge', blockId: selectedBlockId, acessivel: poiAcessivel },
       };
     } else {
       const isVertical = poiTipo === 'escada' || poiTipo === 'elevador';
@@ -94,6 +94,8 @@ export function useLayerEditor(selectedBlockId) {
           description: poiGallery[0]?.description || '',
           photoUrl: poiGallery[0]?.photo || '',
           acessivel: poiAcessivel,
+          entryPoint: undefined,
+          entryPoints: entryPoints.length ? entryPoints : undefined,
         },
       };
     }
@@ -106,7 +108,7 @@ export function useLayerEditor(selectedBlockId) {
     poiName, setPoiName, poiTipo, setPoiTipo,
     poiConectaPara, setPoiConectaPara,
     poiGallery, setPoiGallery, poiAcessivel, setPoiAcessivel,
-    poiLargura, setPoiLargura,
+    entryPoints, setEntryPoints,
     selectedLayerRef, selectLayerHandlerRef, selectLayer, clearPoiForm, applyPoiChanges
   };
 }

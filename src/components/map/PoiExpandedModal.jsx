@@ -10,7 +10,7 @@ export function PoiExpandedModal({ theme, poi, onClose }) {
   const [isPlaying, setIsPlaying] = useState(false);
   
   // Guard de tempo usando ref para resistir ao ciclo do Leaflet sem atrasar a renderização
-  const mountTimeRef = useRef(Date.now());
+  const mountTimeRef = useRef(null);
 
   const props = poi?.properties || {};
   
@@ -75,13 +75,12 @@ export function PoiExpandedModal({ theme, poi, onClose }) {
     if (!nome && !descricao) {
       return alert('Sem nome e sem descrição para ouvir.');
     }
-    let textoParaFalar = '';
-    if (!hasSpokenTitle) {
-      textoParaFalar = descricao ? `${nome}. ${descricao}` : nome;
-      setHasSpokenTitle(true); // Marca que o título já foi falado
-    } else {
-      textoParaFalar = descricao ? descricao : 'Sem descrição para esta foto.';
-    }
+    const textoParaFalar = hasSpokenTitle
+      ? descricao || 'Sem descrição para esta foto.'
+      : descricao
+        ? `${nome}. ${descricao}`
+        : nome;
+    if (!hasSpokenTitle) setHasSpokenTitle(true);
 
     try {
       setIsPlaying(true);
@@ -101,8 +100,8 @@ export function PoiExpandedModal({ theme, poi, onClose }) {
   const handleBackdropClick = (e) => {
     e.stopPropagation();
     // Bloqueia tentativas de fechar ocorridas nos primeiros 250ms após a montagem do modal
-    const elapsedTime = Date.now() - mountTimeRef.current;
-    if (elapsedTime < 250) {
+    const mountedAt = mountTimeRef.current;
+    if (mountedAt === null || Date.now() - mountedAt < 250) {
       return;
     }
     if (e.target === e.currentTarget) {

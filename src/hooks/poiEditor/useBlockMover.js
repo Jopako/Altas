@@ -1,4 +1,11 @@
-import { checkBlockCollision, getMovedWorkspace, updateLeafletBlockLayers } from "../../lib/blockUtils";
+import {
+  checkBlockCollision,
+  getMovedWorkspace,
+  getRotatedWorkspace,
+  updateLeafletBlockLayers,
+  updateLeafletBlockRotation,
+} from "../../lib/blockUtils";
+import { normalizeBlockRotation } from "../../lib/blockTransform";
 
 export function useBlockMover(workspace, setWorkspace, featureGroupRef) {
   function moveBlock(blockId, dx, dy) {
@@ -17,5 +24,24 @@ export function useBlockMover(workspace, setWorkspace, featureGroupRef) {
     return true;
   }
 
-  return { moveBlock };
+  function rotateBlock(blockId, rotationDelta) {
+    if (!workspace || !blockId) return false;
+    const currentRotation = workspace.blockMeta?.[blockId]?.rotation || 0;
+    const nextRotation = normalizeBlockRotation(currentRotation + rotationDelta);
+
+    if (checkBlockCollision(workspace, blockId, 0, 0, { rotation: nextRotation })) {
+      alert("A rotação não respeita a distância mínima entre blocos.");
+      return false;
+    }
+
+    const bounds = workspace.blockMeta[blockId]?.bounds;
+    const newWorkspace = getRotatedWorkspace(workspace, blockId, rotationDelta);
+    if (!bounds || !newWorkspace) return false;
+
+    setWorkspace(newWorkspace);
+    updateLeafletBlockRotation(featureGroupRef, blockId, bounds, rotationDelta);
+    return true;
+  }
+
+  return { moveBlock, rotateBlock };
 }

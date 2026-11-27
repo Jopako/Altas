@@ -7,10 +7,11 @@ import L from 'leaflet';
 import {
   buildGraph,
   nearestNode,
-  dijkstra,
+  dijkstraBetweenCandidates,
   smoothPath,
   toPoint,
 } from '../lib/graph';
+import { normalizeEntryPoints } from '../lib/entryPoints';
 
 const ESCALA_METROS = 0.1;
 
@@ -51,6 +52,23 @@ export function useIndoorRoute(mapData, navOrigem, navDestino, somenteAcessivel)
       return;
     }
 
+    const targetMissingEntry = [navOrigem, navDestino].find(
+      (target) =>
+        target.feature?.geometry?.type === 'Polygon' &&
+        normalizeEntryPoints(target.feature.properties).length === 0
+    );
+    if (targetMissingEntry) {
+      setRotaPontos(null);
+      setRotaSegmentos([]);
+      setTransicoesVerticais([]);
+      setRotaTexto('');
+      setRotaErro(
+        `Marque o ponto de acesso de "${targetMissingEntry.name}" no editor para calcular a rota.`
+      );
+      setDistanciaMetros(null);
+      return;
+    }
+
     if (navOrigem.lng == null || navDestino.lng == null) {
       setRotaPontos(null);
       setRotaSegmentos([]);
@@ -73,14 +91,14 @@ export function useIndoorRoute(mapData, navOrigem, navDestino, somenteAcessivel)
       return;
     }
 
-    const origemKey =
-      __meta?.roomCenterKey?.get(navOrigem.id) ||
-      nearestNode(graph, [navOrigem.lng, navOrigem.lat]);
-    const destinoKey =
-      __meta?.roomCenterKey?.get(navDestino.id) ||
-      nearestNode(graph, [navDestino.lng, navDestino.lat]);
+    const origemKeys =
+      __meta?.poiNodeKeys?.get(navOrigem.id) ||
+      [nearestNode(graph, [navOrigem.lng, navOrigem.lat])].filter(Boolean);
+    const destinoKeys =
+      __meta?.poiNodeKeys?.get(navDestino.id) ||
+      [nearestNode(graph, [navDestino.lng, navDestino.lat])].filter(Boolean);
 
-    if (!origemKey || !destinoKey) {
+    if (origemKeys.length === 0 || destinoKeys.length === 0) {
       setRotaPontos(null);
       setRotaSegmentos([]);
       setTransicoesVerticais([]);
@@ -90,7 +108,12 @@ export function useIndoorRoute(mapData, navOrigem, navDestino, somenteAcessivel)
       return;
     }
 
-    const resultado = dijkstra(graph, origemKey, destinoKey, { somenteAcessivel });
+    const resultado = dijkstraBetweenCandidates(
+      graph,
+      origemKeys,
+      destinoKeys,
+      { somenteAcessivel }
+    );
 
     if (!resultado) {
       setRotaPontos(null);
@@ -106,8 +129,8 @@ export function useIndoorRoute(mapData, navOrigem, navDestino, somenteAcessivel)
       return;
     }
 
-    const origemPonto = { x: navOrigem.lng, y: navOrigem.lat };
-    const destinoPonto = { x: navDestino.lng, y: navDestino.lat };
+    const origemPonto = toPoint(resultado.origemKey);
+    const destinoPonto = toPoint(resultado.destinoKey);
 
     const rooms = (mapData.features.features || [])
       .filter(
@@ -179,7 +202,7 @@ export function useIndoorRoute(mapData, navOrigem, navDestino, somenteAcessivel)
         const rawSeg = rawSegments[sIdx];
         const caminhoSuave = smoothPath(rawSeg, rooms, corridorNodes, 0);
 
-        let ptsGeo = [];
+        let ptsGeo;
         let segBlockId = null;
 
         if (sIdx === 0) {
@@ -193,7 +216,6 @@ export function useIndoorRoute(mapData, navOrigem, navDestino, somenteAcessivel)
         }
 
         if (!segBlockId) {
-          const firstPt = ptsGeo[0];
           const closestF = allFeatures.find((f) => f.properties?.blockId);
           segBlockId = closestF?.properties?.blockId || null;
         }

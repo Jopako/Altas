@@ -76,7 +76,7 @@ export function snapAndAugment(graph, features, entryPoint) {
   return { key: exactKey, graph: g };
 }
 
-export function getEntryPoint(feature, corridorFeatures) {
+export function getEntryPoint(feature) {
   if (!feature?.geometry) return null;
   const { type, coordinates } = feature.geometry;
   if (type === 'Point') return { x: coordinates[0], y: coordinates[1] };

@@ -2,6 +2,33 @@ import { Polyline, CircleMarker } from 'react-leaflet';
 import { ORIGEM_STYLE, DESTINO_STYLE } from '../../../lib/mapConstants';
 import { RouteFocus } from '../RouteFocus';
 
+function RouteLine({ positions }) {
+  return (
+    <>
+      <Polyline
+        positions={positions}
+        pathOptions={{
+          color: '#FFFFFF',
+          weight: 10,
+          opacity: 0.9,
+          lineCap: 'round',
+          lineJoin: 'round',
+        }}
+      />
+      <Polyline
+        positions={positions}
+        pathOptions={{
+          color: '#1D4ED8',
+          weight: 5,
+          opacity: 1,
+          lineCap: 'round',
+          lineJoin: 'round',
+        }}
+      />
+    </>
+  );
+}
+
 /** Linha da rota, pinos de origem/destino, destaque de escada e foco da câmera. */
 export function MapRoute({
   rotaAjustada,
@@ -16,32 +43,11 @@ export function MapRoute({
     <>
       {segmentosIndependentes && segmentosIndependentes.length > 0 ? (
         segmentosIndependentes.map((seg, idx) => (
-          <Polyline
-            key={seg.id || idx}
-            positions={seg.pontos}
-            pathOptions={{
-              color: '#2563EB',
-              weight: 4,
-              opacity: 1,
-              lineCap: 'round',
-              lineJoin: 'round',
-              dashArray: '6 6',
-            }}
-          />
+          <RouteLine key={seg.id || idx} positions={seg.pontos} />
         ))
       ) : (
         rotaAjustada && (
-          <Polyline
-            positions={rotaAjustada}
-            pathOptions={{
-              color: '#2563EB',
-              weight: 4,
-              opacity: 1,
-              lineCap: 'round',
-              lineJoin: 'round',
-              dashArray: '6 6',
-            }}
-          />
+          <RouteLine positions={rotaAjustada} />
         )
       )}
 

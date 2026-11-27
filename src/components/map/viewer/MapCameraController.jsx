@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
+import { getRotatedBlockBounds } from '../../../lib/blockTransform';
 
 export function MapCameraController({ blocoAtivo, blockMeta, workspaceBounds }) {
   const map = useMap();
@@ -14,7 +15,7 @@ export function MapCameraController({ blocoAtivo, blockMeta, workspaceBounds }) 
       if (blocoAtivo) {
         const meta = blockMeta?.[blocoAtivo];
         if (meta && meta.bounds) {
-          const b = meta.bounds;
+          const b = getRotatedBlockBounds(meta.bounds, meta.rotation);
           if (Array.isArray(b) && b.length === 2) {
             const lat1 = Number(b[0][0]), lng1 = Number(b[0][1]);
             const lat2 = Number(b[1][0]), lng2 = Number(b[1][1]);

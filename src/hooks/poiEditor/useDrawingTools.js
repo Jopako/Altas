@@ -52,7 +52,7 @@ export function useDrawingTools(selectedBlockId, featureGroupRef, selectLayer) {
     polyline.feature = {
       type: 'Feature',
       geometry: { type: 'LineString', coordinates: cleaned.map((p) => [p.lng, p.lat]) },
-      properties: { id: edgeId, kind: 'edge', blockId: selectedBlockId, acessivel: true, largura: 60 },
+      properties: { id: edgeId, kind: 'edge', blockId: selectedBlockId, acessivel: true },
     };
     
     featureGroupRef.current.addLayer(polyline);

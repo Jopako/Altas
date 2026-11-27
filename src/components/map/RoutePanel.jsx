@@ -1,7 +1,7 @@
 /**
  * RoutePanel — Painel para busca e traçado de rotas, com modo minimizado.
  */
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { panelClasses, inputClasses } from '../../lib/mapUi';
 import { getFeatureCenter } from '../../lib/geo';
 import { AccentButton } from '../ui/AccentButton';

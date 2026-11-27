@@ -1,4 +1,4 @@
-import { getFeatureCenter } from './geo';
+import { normalizeEntryPoints } from './entryPoints.js';
 
 function isPointInPolygon(x, y, ring) {
   let inside = false;
@@ -15,9 +15,18 @@ export function trimRouteToSalas(route, feature, isOrigem) {
   if (!route || route.length < 2 || !feature || feature.geometry?.type !== 'Polygon') {
     return { route, edgePoint: null };
   }
+
+  const getXY = (p) => Array.isArray(p) ? { x: p[1], y: p[0] } : { x: p.lng, y: p.lat };
+
+  if (normalizeEntryPoints(feature.properties).length > 0) {
+    const routeEndpoint = getXY(route[isOrigem ? 0 : route.length - 1]);
+    return {
+      route,
+      edgePoint: { lat: routeEndpoint.y, lng: routeEndpoint.x },
+    };
+  }
   
   const ring = feature.geometry.coordinates[0];
-  const getXY = (p) => Array.isArray(p) ? { x: p[1], y: p[0] } : { x: p.lng, y: p.lat };
 
   // Passo 1: Achar o ÚLTIMO ponto que está FORA da sala
   // (Se for origem, varre do começo pro fim. Se for destino, varre do fim pro começo)
@@ -45,8 +54,6 @@ export function trimRouteToSalas(route, feature, isOrigem) {
   if (indexFora === -1) return { route, edgePoint: null };
 
   const pFora = getXY(route[indexFora]);
-  const pCentro = getXY(route[isOrigem ? 0 : route.length - 1]);
-
   // Passo 2: Projetar o ponto do corredor na parede da sala
   let closestEdge = null;
   let minDist = Infinity;
@@ -76,15 +83,9 @@ export function trimRouteToSalas(route, feature, isOrigem) {
   if (!closestEdge) return { route, edgePoint: null };
 
   // Passo 3: Montar a nova rota (cortando tudo que tá dentro)
-  let newRoute = [];
-
-  if (isOrigem) {
-    // Bota a bolinha na parede + o resto da rota do corredor pra frente
-    newRoute = [closestEdge, ...route.slice(indexFora)];
-  } else {
-    // Pega a rota do começo até o corredor + bota a bolinha na parede no final
-    newRoute = [...route.slice(0, indexFora + 1), closestEdge];
-  }
+  const newRoute = isOrigem
+    ? [closestEdge, ...route.slice(indexFora)]
+    : [...route.slice(0, indexFora + 1), closestEdge];
 
   return { route: newRoute, edgePoint: closestEdge };
 }

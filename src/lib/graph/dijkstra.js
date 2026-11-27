@@ -44,3 +44,23 @@ export function dijkstra(graph, origemKey, destinoKey, { somenteAcessivel = fals
   }
   return { caminho, distancia: dist[destinoKey] };
 }
+
+export function dijkstraBetweenCandidates(
+  graph,
+  originKeys,
+  destinationKeys,
+  { somenteAcessivel = false } = {}
+) {
+  let bestResult = null;
+
+  for (const origemKey of originKeys) {
+    for (const destinoKey of destinationKeys) {
+      const result = dijkstra(graph, origemKey, destinoKey, { somenteAcessivel });
+      if (result && (!bestResult || result.distancia < bestResult.distancia)) {
+        bestResult = { ...result, origemKey, destinoKey };
+      }
+    }
+  }
+
+  return bestResult;
+}

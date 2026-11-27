@@ -18,7 +18,7 @@ export default function MapPoiEditor() {
   const { blockId } = useParams(); 
   const navigate = useNavigate();
   const [theme, setTheme] = useTheme();
-  const [mapData, setMapData] = useState(null);
+  const [, setMapData] = useState(null);
   const [isMovingBlock, setIsMovingBlock] = useState(false);
 
   const {
@@ -27,10 +27,11 @@ export default function MapPoiEditor() {
     drawingPoints, setDrawingPoints, poiName, setPoiName, poiTipo, setPoiTipo,
     poiConectaPara, setPoiConectaPara,
     poiGallery, setPoiGallery, poiAcessivel, setPoiAcessivel,
-    poiLargura, setPoiLargura, savingMap, featureGroupRef, selectedLayerRef,
+    entryPoints, setEntryPoints,
+    savingMap, featureGroupRef, selectedLayerRef,
     selectLayerHandlerRef, selectLayer, clearPoiForm, applyPoiChanges,
     selectMappingTool, finishPolygonDraft, finishPathDraft, saveFeatures, handlePoiPhotoUpload,
-    moveBlock,
+    moveBlock, rotateBlock,
   } = usePoiEditor(setMapData);
 
   const isDark = theme === 'dark';
@@ -94,7 +95,10 @@ export default function MapPoiEditor() {
               {selectedBlockId && selectedBlockId !== 'global' && (
                 <button
                   type="button"
-                  onClick={() => setIsMovingBlock((prev) => !prev)}
+                  onClick={() => {
+                    if (!isMovingBlock) clearPoiForm();
+                    setIsMovingBlock((prev) => !prev);
+                  }}
                   className={`w-full mt-2 px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
                     isMovingBlock
                       ? "bg-[#F59E0B] text-white hover:bg-[#d97706]"
@@ -103,6 +107,35 @@ export default function MapPoiEditor() {
                 >
                   {isMovingBlock ? "Cancelar Movimentação" : "Mover Bloco"}
                 </button>
+              )}
+              {isMovingBlock && selectedBlockId && selectedBlockId !== 'global' && (
+                <div className={`mt-2 rounded-lg border p-3 ${
+                  isDark ? 'border-white/10 bg-white/5' : 'border-[#1B2F55]/15 bg-white/70'
+                }`}>
+                  <p className={`mb-2 text-xs font-semibold ${isDark ? 'text-white/75' : 'text-[#1B2F55]/75'}`}>
+                    Orientação da planta: {workspace.blockMeta?.[selectedBlockId]?.rotation || 0}°
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => rotateBlock(selectedBlockId, -90)}
+                      className={`min-h-10 rounded-lg px-2 text-xs font-semibold ${
+                        isDark ? 'bg-white/10 text-white hover:bg-white/15' : 'bg-[#1B2F55]/10 text-[#1B2F55] hover:bg-[#1B2F55]/15'
+                      }`}
+                    >
+                      Girar −90°
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => rotateBlock(selectedBlockId, 90)}
+                      className={`min-h-10 rounded-lg px-2 text-xs font-semibold ${
+                        isDark ? 'bg-white/10 text-white hover:bg-white/15' : 'bg-[#1B2F55]/10 text-[#1B2F55] hover:bg-[#1B2F55]/15'
+                      }`}
+                    >
+                      Girar +90°
+                    </button>
+                  </div>
+                </div>
               )}
             </div>
 
@@ -114,8 +147,6 @@ export default function MapPoiEditor() {
               selectedLayerKind === 'edge' ? (
                 <CorridorForm
                   theme={theme}
-                  poiLargura={poiLargura}
-                  setPoiLargura={setPoiLargura}
                   poiAcessivel={poiAcessivel}
                   setPoiAcessivel={setPoiAcessivel}
                   onSave={applyPoiChanges}
@@ -125,6 +156,8 @@ export default function MapPoiEditor() {
                 <PoiForm
                   theme={theme}
                   selectedLayerKind={selectedLayerKind}
+                  activeTool={activeTool}
+                  setActiveTool={setActiveTool}
                   selectedBlockId={selectedBlockId}
                   poiId={selectedLayerKey}
                   poiName={poiName}
@@ -136,6 +169,8 @@ export default function MapPoiEditor() {
                   availablePois={workspace?.features?.features || []}
                   poiGallery={poiGallery}
                   setPoiGallery={setPoiGallery}
+                  entryPoints={entryPoints}
+                  setEntryPoints={setEntryPoints}
                   onPhotoUpload={handlePoiPhotoUpload}
                   onSave={applyPoiChanges}
                   onCancel={clearPoiForm}
@@ -185,8 +220,10 @@ export default function MapPoiEditor() {
             setDrawingPoints={setDrawingPoints}
             finishPolygonDraft={finishPolygonDraft}
             finishPathDraft={finishPathDraft}
-            poiLargura={poiLargura}
             selectLayer={selectLayer}
+            selectedLayerKind={selectedLayerKind}
+            entryPoints={entryPoints}
+            setEntryPoints={setEntryPoints}
             isMovingBlock={isMovingBlock}
             setIsMovingBlock={setIsMovingBlock}
             onBlockMove={moveBlock}

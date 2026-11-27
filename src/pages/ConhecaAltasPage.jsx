@@ -134,7 +134,7 @@ function ConhecaAltasBackground({ theme }) {
   );
 }
 
-function Card({ title, description, theme }) {
+function Card({ title, description }) {
   return (
     <article className="rounded-[32px]  border p-5 shadow-[0_14px_40px_rgba(15,32,68,0.08)] bg-white/90 border-[#2F5EA8]/10">
       <h3 className="text-[18px] font-semibold text-[#1B2F55]">{title}</h3>
@@ -234,7 +234,7 @@ function HighlightsSection({ theme }) {
 
           <div className="mt-10 grid bg-transparent  gap-6 sm:grid-cols-2 items-stretch">
             {featureCards.map((card) => (
-              <Card key={card.title} theme={theme} {...card} />
+              <Card key={card.title} {...card} />
             ))}
           </div>
         </div>

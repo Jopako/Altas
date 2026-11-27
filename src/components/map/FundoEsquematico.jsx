@@ -1,5 +1,4 @@
 import { Polyline } from 'react-leaflet';
-import { useMap } from 'react-leaflet';
 
 export function FundoEsquematico({ theme, bounds }) {
   const isDark = theme === 'dark';

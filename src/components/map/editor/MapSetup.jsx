@@ -23,8 +23,8 @@ export function MapSetup({
   finishPolygonDraft,
   finishPathDraft,
   mapData,
-  previewLargura,
   blockBounds,
+  onEntryPoint,
 }) {
   const map = useMap();
   const snapManagerRef = useRef(null);
@@ -87,8 +87,8 @@ export function MapSetup({
   useEffect(() => {
     if (!map || !featureGroupRef.current) return;
     // Usa os limites do bloco ativo se existir. Se não, cai no MAP_BOUNDS
-    const imageBounds = blockBounds && blockBounds.length === 2 
-      ? L.latLngBounds(blockBounds) 
+    const imageBounds = blockBounds && blockBounds.length === 2
+      ? L.latLngBounds(blockBounds)
       : L.latLngBounds(MAP_BOUNDS);
     const isSnappable = activeTool === 'point' || activeTool === 'path';
     map.getContainer().style.cursor = activeTool === 'select' ? '' : 'crosshair';
@@ -114,6 +114,29 @@ export function MapSetup({
       map.fire(L.Draw.Event.CREATED, { layer: L.marker(snapped), layerType: 'marker' });
     };
     if (activeTool === 'point') map.on('click', createPointOnClick);
+
+    if (activeTool === 'entry') {
+      const handleEntryPoint = (event) => {
+        if (!imageBounds.contains(event.latlng)) return;
+        const layer = selectedLayerRef.current;
+        if (!layer || getLayerKind(layer) !== 'area') return;
+
+        onEntryPoint(event.latlng);
+        if (event.originalEvent) L.DomEvent.stopPropagation(event.originalEvent);
+      };
+      const selectedLayer = selectedLayerRef.current;
+      if (selectedLayer && getLayerKind(selectedLayer) === 'area') {
+        selectedLayer.on('click', handleEntryPoint);
+      }
+      map.on('click', handleEntryPoint);
+      return () => {
+        selectedLayer?.off('click', handleEntryPoint);
+        map.off('click', handleEntryPoint);
+        snap.clearSnapIndicator();
+        draft.clearTempDraft();
+        map.getContainer().style.cursor = '';
+      };
+    }
 
     if (activeTool === 'polygon') {
       const onClick = (e) => {
@@ -167,7 +190,7 @@ export function MapSetup({
       snap.clearSnapIndicator();
       map.getContainer().style.cursor = '';
     };
-  }, [activeTool, featureGroupRef, finishPolygonDraft, finishPathDraft, map, mapData, setDrawingPoints, blockBounds]);
+  }, [activeTool, featureGroupRef, finishPolygonDraft, finishPathDraft, map, mapData, setDrawingPoints, blockBounds, selectedLayerRef, onEntryPoint, setActiveTool]);
 
   useEffect(() => {
     const draft = draftRendererRef.current;
@@ -186,16 +209,6 @@ export function MapSetup({
     }
     if (activeTool !== 'point' && activeTool !== 'path') snap?.clearSnapIndicator();
   }, [activeTool, setDrawingPoints]);
-
-  useEffect(() => {
-    const layer = selectedLayerRef.current;
-    const draft = draftRendererRef.current;
-    if (!layer || getLayerKind(layer) !== 'edge') {
-      draft?.updatePreview(null, null);
-      return;
-    }
-    draft?.updatePreview(layer, previewLargura);
-  }, [previewLargura, map, selectedLayerRef]);
 
   return null;
 }

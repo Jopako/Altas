@@ -3,13 +3,11 @@
  */
 import L from "leaflet";
 import { areaShapeOptions, pathShapeOptions } from "./layerStyles";
-import { lineStringToPolygon } from "../../../lib/graph";
 
 export function createDraftRenderer(map) {
   let tempPolygon = null;
   let tempPath = null;
   let tempMarkers = [];
-  let previewLayer = null;
 
   function clearTempDraft() {
     if (tempPolygon) {
@@ -67,39 +65,8 @@ export function createDraftRenderer(map) {
     }
   }
 
-  function updatePreview(layer, largura) {
-    if (previewLayer) {
-      map.removeLayer(previewLayer);
-      previewLayer = null;
-    }
-    if (!layer || !largura) return;
-
-    const latlngs = layer.getLatLngs();
-    if (!latlngs || latlngs.length < 2) return;
-
-    const coords = latlngs.map((p) => [p.lng, p.lat]);
-    const poly = lineStringToPolygon(coords, largura / 2);
-    if (!poly) return;
-
-    previewLayer = L.polygon(
-      poly.coordinates[0].map(([x, y]) => [y, x]),
-      {
-        color: '#2563eb',
-        weight: 1.5,
-        opacity: 0.6,
-        fillColor: '#2563eb',
-        fillOpacity: 0.18,
-        interactive: false,
-      }
-    ).addTo(map);
-  }
-
   function cleanup() {
     clearTempDraft();
-    if (previewLayer) {
-      map.removeLayer(previewLayer);
-      previewLayer = null;
-    }
   }
 
   return {
@@ -107,7 +74,6 @@ export function createDraftRenderer(map) {
     renderTempMarkers,
     renderTempPolygon,
     renderTempPath,
-    updatePreview,
     cleanup,
   };
 }

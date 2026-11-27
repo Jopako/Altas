@@ -1,22 +1,42 @@
 import { Fragment } from 'react';
 import { Polygon, Polyline } from 'react-leaflet';
-import { lineStringToPolygon } from '../../../lib/graph';
+import { AUTO_CORRIDOR_HALF_WIDTH, lineStringToPolygon } from '../../../lib/graph/geoMath';
+import {
+  AUTO_CORRIDOR_STYLE,
+  DEFAULT_CORRIDOR_LINE_STYLE,
+  DEFAULT_CORRIDOR_STYLE,
+} from '../../../lib/mapConstants';
 
-/** Corredores (polígono branco + eixo tracejado quando LineString). */
+/** Gera a borda visual dos eixos; polígonos explícitos continuam sendo áreas visuais. */
 export function MapCorridors({ corredores }) {
   return corredores.map((f, i) => {
-    const coords = f.geometry?.type === 'Polygon' ? f.geometry.coordinates[0] : f.geometry?.coordinates;
-    if (!coords || coords.length < 2) return null;
-    const largura = f.properties?.largura || 60;
-    const poly = f.geometry?.type === 'Polygon' ? f.geometry : lineStringToPolygon(coords, largura / 2);
-    if (!poly) return null;
+    if (f.geometry?.type === 'Polygon') {
+      return (
+        <Polygon
+          key={`corr-area-${f.properties?.id || i}-${f.properties?.blockId}`}
+          positions={f.geometry.coordinates.map((ring) => ring.map(([x, y]) => [y, x]))}
+          pathOptions={DEFAULT_CORRIDOR_STYLE}
+        />
+      );
+    }
+
+    if (f.geometry?.type !== 'LineString' || f.geometry.coordinates.length < 2) return null;
 
     return (
-      <Fragment key={`corr-${f.properties?.id || i}-${f.properties?.blockId}`}>
-        <Polygon positions={poly.coordinates[0].map(([x, y]) => [y, x])} pathOptions={{ color: '#FFFFFF', weight: 1, fillColor: '#FFFFFF', fillOpacity: 1, lineCap: 'round', lineJoin: 'round' }} />
-        {f.geometry?.type === 'LineString' && (
-          <Polyline positions={coords.map(([x, y]) => [y, x])} pathOptions={{ color: '#6a81a5', weight: 2, opacity: 0.6, dashArray: '6 8' }} />
-        )}
+      <Fragment
+        key={`corr-axis-${f.properties?.id || i}-${f.properties?.blockId}`}
+      >
+        <Polygon
+          positions={lineStringToPolygon(
+            f.geometry.coordinates,
+            AUTO_CORRIDOR_HALF_WIDTH
+          ).coordinates[0].map(([x, y]) => [y, x])}
+          pathOptions={AUTO_CORRIDOR_STYLE}
+        />
+        <Polyline
+          positions={f.geometry.coordinates.map(([x, y]) => [y, x])}
+          pathOptions={DEFAULT_CORRIDOR_LINE_STYLE}
+        />
       </Fragment>
     );
   });

@@ -4,7 +4,7 @@ export function MapModeOverlays({ isMovingBlock, isGlobalMode }) {
     <>
       {isMovingBlock && (
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[1000] px-3 py-1.5 rounded-full bg-[#F59E0B] text-white text-xs font-semibold shadow-lg pointer-events-none">
-          Arraste o retângulo laranja do bloco selecionado
+          Arraste o contorno laranja; use os botões para girar a planta
         </div>
       )}
       {isGlobalMode && (

@@ -2,21 +2,43 @@
 
 > Plataforma interativa para criação, gerenciamento e visualização de mapas indoor e de campus, com suporte a rotas e acessibilidade integrada.
 
+## Contexto do projeto
+
+O ALTAS foi desenvolvido como projeto aplicado no IFC Campus Videira, em diálogo com o Atendimento Educacional Especializado (AEE) e a Orientação Pedagógica. O objetivo é facilitar a localização dos espaços do campus e oferecer informações de navegação por uma interface mais inclusiva.
+
+- **Projeto**: ALTAS — Mapeamento institucional inclusivo e acessível.
+- **Grupo**: João Paulo, Julia e Samuel.
+- **APL parceiro**: Atendimento Educacional Especializado (AEE) e Orientação Pedagógica do Campus.
+
+O resultado é um protótipo funcional. Houve conversa e levantamento de requisitos com o APL, mas ainda não foi realizada uma avaliação formal de usabilidade ou de impacto com o parceiro e seus usuários.
+
 ---
 
 ##  Principais Funcionalidades
 
 - **Visualizador Interativo (`MapViewer`)**: Navegação fluida em mapas utilizando Leaflet, busca de locais, listagem e seleção de pontos de interesse (POIs).
-- **Cálculo de Rotas Indoor**: Traçado inteligente de rotas e caminhos entre blocos, áreas e pontos do campus.
+- **Cálculo de Rotas Indoor**: Rotas entre locais, pontos e corredores, com suporte a conexões entre pavimentos por escadas ou elevadores.
+- **Acessos a locais**: Salas e áreas podem ter um ou mais pontos de acesso marcados no editor; a rota usa esses acessos em vez de atravessar a sala pelo centro.
+- **Corredores automáticos**: O eixo desenhado no mapa gera uma faixa/borda visual automaticamente. Eixos próximos podem ser conectados no grafo quando suas faixas se encontram; não é necessário desenhar um polígono de corredor para cada trecho.
+- **QR Codes de locais**: O editor gera QR Codes para pontos de interesse. A leitura abre o local no visualizador e pode orientar a troca de pavimento em uma conexão vertical.
 - **Editor de Mapas e POIs (`MapEditor` / `MapPoiEditor`)**: Ferramentas vetoriais para desenhar camadas, polígonos, blocos, pontos de interesse e gerenciar fotos/mídias associadas.
 - **Gestão de Workspaces e Autenticação**: Organização de mapas em workspaces (públicos ou privados), com login unificado via OAuth (Google) e controle de permissões.
 - **Backend Modular**: API em Node.js/Express documentada com Swagger (`/api-docs`), persistência no MongoDB e upload local de mídias.
+
+### Preparar um mapa para calcular rotas
+
+1. Desenhe os eixos navegáveis dos corredores como linhas, seguindo o caminho livre.
+2. Desenhe as salas e marque nelas ao menos um ponto de acesso. É possível marcar acessos alternativos.
+3. Cadastre saídas e outros destinos como pontos e conecte escadas/elevadores entre pavimentos pelo campo `conectaPara`.
+4. Confira o alinhamento entre os eixos, os acessos e a planta de fundo; para uma transição entre blocos, use uma conexão explicitamente modelada.
+
+A faixa visual automática tem meia largura de 30 unidades do mapa; as conexões entre eixos são inferidas dentro da área de sobreposição, evitando unir linhas quase paralelas. Polígonos de corredor desenhados separadamente são apenas visuais e não participam do roteamento. O sistema não detecta paredes na imagem raster/CAD: a planta é uma referência, e as linhas, salas e acessos precisam ser modelados corretamente. A distância exibida usa atualmente um fator fixo de 0,1 m por unidade do mapa; confirme a escala antes de tratá-la como medida real.
 
 ---
 
 ## Recursos de Acessibilidade
 
-Para tornar a navegação indoor inclusiva para pessoas com deficiência visual e auditiva, foram adicionados os seguintes recursos:
+O projeto reúne recursos destinados a apoiar diferentes formas de acesso à informação. A efetividade deve ser avaliada com usuários; a presença desses recursos, por si só, não certifica conformidade com W3C/WCAG.
 
 1. **Audiodescrição via Text-to-Speech (TTS)**:
    - **Narração de POIs e Fotos**: Leitura de descrições dos pontos de interesse e legendas de fotos diretamente na interface e no modal expandido de detalhes.
@@ -28,6 +50,11 @@ Para tornar a navegação indoor inclusiva para pessoas com deficiência visual 
    - Integração do widget oficial **VLibras** (`vlibras-plugin` e `vlibras-player-webjs`).
    - Permite a tradução instantânea de textos e informações do mapa para a Língua Brasileira de Sinais através de um avatar 3D acessível a qualquer momento.
 
+3. **Usabilidade e dispositivos**:
+   - Atalho para pular ao conteúdo principal, indicadores de foco e suporte a navegação por teclado.
+   - Layout responsivo, alvos de interação maiores e respeito à preferência por movimento reduzido.
+   - Informações de locais podem ser ouvidas por TTS; os controles de áudio são acionados pela pessoa usuária.
+
 ---
 
 ## Tecnologias Utilizadas
@@ -35,6 +62,20 @@ Para tornar a navegação indoor inclusiva para pessoas com deficiência visual 
 - **Frontend**: React 19, Vite, Tailwind CSS v4, Leaflet, React-Leaflet, Heroicons, VLibras Player.
 - **Backend**: Node.js, Express, MongoDB (Mongoose/Driver nativo), Swagger UI, Axios.
 - **Serviços de TTS**: ElevenLabs API / Google Cloud Text-to-Speech.
+
+---
+
+## Testes e verificações
+
+Na raiz do projeto:
+
+```bash
+npm run lint
+npm run build
+node --test src/lib/graph/buildGraph.test.js src/lib/routeUtils.test.js src/lib/blockTransform.test.js
+```
+
+Os testes cobrem a construção do grafo de corredores, acessos a salas, conexões entre pavimentos, utilitários de rota e transformações de blocos. Eles verificam o comportamento do código, mas não substituem testes de navegação no campus com o APL e usuários.
 
 ---
 

@@ -22,7 +22,6 @@ export default function MapViewer() {
   const [theme, setTheme] = useTheme();
 
   const blocoUrl = searchParams.get("bloco");
-  const poiIdUrl = searchParams.get("poi");
   const [blocoAtivo, setBlocoAtivo] = useState(blocoUrl || null);
 
   const [workspace, setWorkspace] = useState(null);
@@ -124,13 +123,14 @@ export default function MapViewer() {
     setPoiExpandido(poiEscaneado);
 
     // 3. Recupera o destino salvo (se existir)
-    const savedDestinoStr = localStorage.getItem('altas_nav_destino');
-    let savedDestino = null;
-    try {
-      savedDestino = savedDestinoStr ? JSON.parse(savedDestinoStr) : null;
-    } catch {
-      savedDestino = null;
-    }
+    const savedDestino = (() => {
+      try {
+        const savedDestinoStr = localStorage.getItem('altas_nav_destino');
+        return savedDestinoStr ? JSON.parse(savedDestinoStr) : null;
+      } catch {
+        return null;
+      }
+    })();
 
     // Suporte a transição multi-piso na escada/elevador (Etapa 8):
     // Se escanear escada/elevador com conectaPara e o destino salvo estiver no piso conectado,
@@ -260,7 +260,9 @@ export default function MapViewer() {
     setNavDestino(null);
     try {
       localStorage.removeItem('altas_nav_destino');
-    } catch {}
+    } catch (err) {
+      console.warn("Erro ao limpar destino salvo:", err);
+    }
     limparRota();
     setAlvoAtivo("origem");
     setPoiSelecionado(null);
@@ -367,7 +369,7 @@ export default function MapViewer() {
                 try {
                   // Chama a API de TTS (lembre-se de importar playTextToSpeech no topo do MapViewer)
                   await playTextToSpeech(textoParaFalar);
-                } catch (err) {
+                } catch {
                   alert("Erro ao reproduzir o áudio.");
                 }
               }}

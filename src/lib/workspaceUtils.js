@@ -1,10 +1,11 @@
 import L from 'leaflet';
 import { trimRouteToSalas } from './routeUtils';
+import { getRotatedBlockBounds } from './blockTransform';
 
 /** L.latLngBounds que engloba todos os blocos do workspace. */
 export function computeWorkspaceBounds(blockMeta) {
   const allBounds = Object.values(blockMeta || {})
-    .map((b) => b?.bounds)
+    .map((b) => b?.bounds && getRotatedBlockBounds(b.bounds, b.rotation))
     .filter((b) => Array.isArray(b) && b.length === 2 && Array.isArray(b[0]) && Array.isArray(b[1]));
 
   if (allBounds.length === 0) return L.latLngBounds([0, 0], [1000, 800]);

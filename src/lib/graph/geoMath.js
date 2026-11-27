@@ -2,6 +2,8 @@
  * geoMath.js — funções geométricas puras (sem dependência do grafo).
  */
 
+export const AUTO_CORRIDOR_HALF_WIDTH = 30;
+
 export function toPoint(target) {
   if (!target) return null;
   if (typeof target === 'string') {

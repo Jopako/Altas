@@ -55,6 +55,8 @@ export function MapGallery() {
                     id: blockId,
                     name: meta.name || blockId,
                     imageUrl: meta.imageUrl,
+                    bounds: meta.bounds,
+                    rotation: meta.rotation || 0,
                     features: workspace.features,
                     blockId: blockId,
                   }}

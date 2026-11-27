@@ -1,32 +1,68 @@
 @import "tailwindcss";
 
+html {
+  scroll-behavior: smooth;
+}
+
+:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 50;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.75rem 1rem;
+  transform: translateY(-200%);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #0b1b3b;
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 /* 1. O texto por dentro do balão */
 .leaflet-tooltip.poi-label {
-  font-size: calc(11px * var(--label-scale, 1));
+  font-size: calc(13px * var(--label-scale, 1));
   font-weight: 700;
-  color: #1B2F55; /* Cor do texto escuro */
-  white-space: normal; /* Permite quebrar linha */
-  word-break: break-word; /* Quebra palavras grandes que não têm espaço (ex: "ADMINISTRATIVO") */
-  overflow-wrap: anywhere; 
-  line-height: 1.15;
-  width: max-content; /* Faz o quadrado crescer conforme o texto */
-  max-width: 100px; /* O limite pra ele quebrar (se passar de 140px, quebra) */
+  color: #132b45;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  width: max-content;
+  max-width: 160px;
   text-align: center;
   pointer-events: none;
 }
 
 /* 2. O "adesivo" branco por fora (o fundo, borda, etc) */
 .leaflet-tooltip.poi-label {
-  background-color: #FFFFFF;
-  border: 1px solid #CBD5E1;
-  border-radius: 4px;
-  padding: 4px 8px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid #b8c7d8;
+  border-radius: 6px;
+  padding: 5px 8px;
+  box-shadow: 0 1px 3px rgba(15, 32, 68, 0.16);
 }
 
 /* 3. Esconde a setinha do balão do Leaflet */
 .leaflet-tooltip.poi-label::before {
   display: none;
+}
+
+.map-labels-hidden .leaflet-tooltip.poi-label {
+  visibility: hidden;
 }
 
 .bloco-label {

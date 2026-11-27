@@ -1,6 +1,11 @@
 import { Fragment } from 'react';
-import { ImageOverlay, Rectangle } from 'react-leaflet';
+import { Polygon } from 'react-leaflet';
 import L from 'leaflet';
+import {
+  getRotatedBlockBounds,
+  getRotatedBlockCorners,
+} from '../../../lib/blockTransform';
+import { RotatedImageOverlay } from '../RotatedImageOverlay';
 
 export function MapBlocks({ blockMeta, blocoAtivo, isRoutePanelOpen, onBlocoClick }) {
   return Object.entries(blockMeta).map(([blockId, meta]) => {
@@ -8,8 +13,12 @@ export function MapBlocks({ blockMeta, blocoAtivo, isRoutePanelOpen, onBlocoClic
     const bounds = meta.bounds;
     if (!Array.isArray(bounds[0]) || !Array.isArray(bounds[1])) return null;
 
-    const leafletBounds = L.latLngBounds([bounds[0][0], bounds[0][1]], [bounds[1][0], bounds[1][1]]);
+    const leafletBounds = L.latLngBounds(
+      getRotatedBlockBounds(bounds, meta.rotation)
+    );
     if (!leafletBounds.isValid()) return null;
+    const rotatedCorners = getRotatedBlockCorners(bounds, meta.rotation)
+      .map(([x, y]) => [y, x]);
 
     const isAtivo = blocoAtivo === blockId;
     const mostrarImagem = !blocoAtivo || isAtivo;
@@ -18,13 +27,19 @@ export function MapBlocks({ blockMeta, blocoAtivo, isRoutePanelOpen, onBlocoClic
     return (
       <Fragment key={`bloco-${blockId}-${meta.name}`}>
         {meta.imageUrl && mostrarImagem && (
-          <ImageOverlay url={meta.imageUrl} bounds={leafletBounds} opacity={1} />
+          <RotatedImageOverlay
+            key={`image-${blockId}-${meta.rotation || 0}`}
+            url={meta.imageUrl}
+            bounds={L.latLngBounds(bounds)}
+            opacity={1}
+            rotation={meta.rotation}
+          />
         )}
 
         {isInteractive && (
-          <Rectangle
+          <Polygon
             key={`rect-${blockId}-${isRoutePanelOpen}-${blocoAtivo}`} 
-            bounds={leafletBounds}
+            positions={rotatedCorners}
             pathOptions={{
               color: 'transparent',
               fillColor: 'transparent',
