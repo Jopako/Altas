@@ -59,7 +59,7 @@ export function MapCard({
           {map.name}
         </p>
         {footer && (
-          <div className={`text-[10px] mt-0.5 ${isDark ? 'text-white/50' : 'text-[#1B2F55]/50'}`}>
+          <div className={`text-xs mt-0.5 ${isDark ? 'text-white/50' : 'text-[#1B2F55]/50'}`}>
             {footer}
           </div>
         )}

@@ -43,7 +43,7 @@ export function PageHeader({ theme, setTheme, actions }) {
             aria-label="Ir para a página inicial"
           >
             <img src={AltasMark} alt="ALTAS" className="h-8 w-8 sm:h-9 sm:w-9" />
-            <span className="font-semibold tracking-[0.18em] text-[13px]">
+            <span className="font-semibold tracking-[0.18em] text-sm">
               ALTAS
             </span>
           </button>
@@ -51,7 +51,7 @@ export function PageHeader({ theme, setTheme, actions }) {
 
         {/* Nav Desktop */}
         <nav
-          className={`hidden md:flex items-center gap-6 lg:gap-8 text-[16px] ${
+          className={`hidden md:flex items-center gap-6 lg:gap-8 text-base ${
             theme === "dark" ? "text-white/70" : "text-[#1B2F55]/75"
           }`}
           aria-label="Navegação principal"
@@ -86,7 +86,7 @@ export function PageHeader({ theme, setTheme, actions }) {
         {actions}
 
         <p
-          className={`hidden lg:block text-[10px] font-semibold tracking-[0.28em] uppercase mr-2 ${
+          className={`hidden lg:block text-xs font-semibold tracking-[0.28em] uppercase mr-2 ${
             theme === "dark" ? "text-white/50" : "text-[#1B2F55]/50"
           }`}
         >
@@ -109,36 +109,38 @@ export function PageHeader({ theme, setTheme, actions }) {
                 <div className={`h-5 w-5 rounded-full flex items-center justify-center ${theme === "dark" ? "bg-white/20 text-white" : "bg-[#1B2F55]/20 text-[#1B2F55]"}`}>
                   <UserIcon className="h-3 w-3" />
                 </div>
-                <span className="text-[12px] font-semibold truncate max-w-[120px]">
+                <span className="text-sm font-semibold truncate max-w-[120px]">
                   {nomeUsuario}
                 </span>
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={() => navigate("/map-editor")}
-              className="rounded-full bg-[#F59E0B] px-3 sm:px-4 py-2 text-[12px] font-semibold text-[#0B1B3B] transition-colors hover:bg-[#d97706] min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 flex items-center justify-center cursor-pointer"
-            >
-              Editar
-            </button>
-            <button
-              type="button"
-              onClick={logout}
-              className={`rounded-full px-3 sm:px-4 py-2 text-[12px] font-semibold transition-colors min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 flex items-center justify-center cursor-pointer ${
-                theme === "dark"
-                  ? "bg-white/10 text-white hover:bg-white/20"
-                  : "bg-[#1B2F55]/10 text-[#1B2F55] hover:bg-[#1B2F55]/20"
-              }`}
-            >
-              Sair
-            </button>
+            <div className="hidden sm:flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigate("/map-editor")}
+                className="rounded-full bg-[#F59E0B] px-3 sm:px-4 py-2 text-sm font-semibold text-[#0B1B3B] transition-colors hover:bg-[#d97706] min-h-11 flex items-center justify-center cursor-pointer"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                onClick={logout}
+                className={`rounded-full px-3 sm:px-4 py-2 text-sm font-semibold transition-colors min-h-11 flex items-center justify-center cursor-pointer ${
+                  theme === "dark"
+                    ? "bg-white/10 text-white hover:bg-white/20"
+                    : "bg-[#1B2F55]/10 text-[#1B2F55] hover:bg-[#1B2F55]/20"
+                }`}
+              >
+                Sair
+              </button>
+            </div>
           </>
         ) : (
           <button
             type="button"
             onClick={() => navigate("/login")}
-            className="rounded-full bg-[#F59E0B] px-3 sm:px-4 py-2 text-[12px] font-semibold text-[#0B1B3B] transition-colors hover:bg-[#d97706] min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 flex items-center justify-center cursor-pointer"
+            className="rounded-full bg-[#F59E0B] px-3 sm:px-4 py-2 text-sm font-semibold text-[#0B1B3B] transition-colors hover:bg-[#d97706] min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 flex items-center justify-center cursor-pointer"
           >
             Login
           </button>
@@ -189,6 +191,8 @@ export function PageHeader({ theme, setTheme, actions }) {
         isOpen={mobileNavOpen}
         onClose={() => setMobileNavOpen(false)}
         theme={theme}
+        isLoggedIn={isLoggedIn}
+        onLogout={logout}
       />
     </header>
   );

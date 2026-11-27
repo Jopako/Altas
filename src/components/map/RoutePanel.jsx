@@ -85,7 +85,7 @@ export function RoutePanel({
           <p className={`text-sm font-bold mb-1 flex items-center gap-1.5 ${isDark ? 'text-white' : 'text-[#1B2F55]'}`}>
             <RouteIcon className="h-4 w-4 shrink-0" /> Traçar rota
           </p>
-          <p className={`text-[11px] ${isDark ? 'text-white/50' : 'text-[#1B2F55]/50'}`}>
+          <p className={`text-xs ${isDark ? 'text-white/50' : 'text-[#1B2F55]/50'}`}>
             Clique numa caixa abaixo e depois em um local.
           </p>
         </div>
@@ -116,7 +116,7 @@ export function RoutePanel({
           <span className={`font-semibold flex items-center gap-1.5 text-xs ${isDark ? 'text-white/70' : 'text-[#1B2F55]/70'}`}>
             Origem
             {alvoAtivo === 'origem' && (
-              <span className="ml-auto text-[10px] font-bold text-[#EF4444]">← clique no local</span>
+              <span className="ml-auto text-xs font-bold text-[#EF4444]">← clique no local</span>
             )}
           </span>
           <input
@@ -136,7 +136,7 @@ export function RoutePanel({
           <span className={`font-semibold flex items-center gap-1.5 text-xs ${isDark ? 'text-white/70' : 'text-[#1B2F55]/70'}`}>
             Destino
             {alvoAtivo === 'destino' && (
-              <span className="ml-auto text-[10px] font-bold text-[#3B82F6]">← clique no local</span>
+              <span className="ml-auto text-xs font-bold text-[#3B82F6]">← clique no local</span>
             )}
           </span>
           <input
@@ -165,7 +165,7 @@ export function RoutePanel({
               </p>
 
               {transicoesVerticais.length > 0 && (
-                <div className="mt-2.5 pt-2.5 border-t border-blue-500/20 flex flex-col gap-1.5 text-[11px]">
+                <div className="mt-2.5 pt-2.5 border-t border-blue-500/20 flex flex-col gap-1.5 text-xs">
                   <span className="font-bold opacity-80 flex items-center gap-1">
                     Rota Multi-piso:
                   </span>
@@ -180,7 +180,7 @@ export function RoutePanel({
             </div>
 
             {distanciaMetros != null && (
-              <p className={`text-[11px] font-semibold ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>
+              <p className={`text-xs font-semibold ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>
                 Distância total estimada: {Math.round(distanciaMetros)} metros
               </p>
             )}

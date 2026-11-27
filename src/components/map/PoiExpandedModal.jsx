@@ -133,7 +133,7 @@ export function PoiExpandedModal({ theme, poi, onClose }) {
       >
         <div className={`flex items-start justify-between gap-3 px-5 sm:px-6 py-4 border-b ${isDark ? 'border-white/10' : 'border-[#1B2F55]/10'}`}>
           <div className="min-w-0 flex-1">
-            <p className={`text-[11px] font-bold uppercase tracking-wide ${isDark ? 'text-white/50' : 'text-[#1B2F55]/50'}`}>
+            <p className={`text-xs font-bold uppercase tracking-wide ${isDark ? 'text-white/50' : 'text-[#1B2F55]/50'}`}>
               {kind}
             </p>
             <h2

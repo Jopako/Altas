@@ -48,7 +48,7 @@ const LoginPage = () => {
                 <div className="flex items-center gap-2 select-none">
                   <img src={AltasMark} alt="ALTAS" className="h-8 w-8" />
                   <span
-                    className={`font-semibold tracking-[0.18em] text-[12px] ${
+                    className={`font-semibold tracking-[0.18em] text-sm ${
                       theme === "dark" ? "text-white/85" : "text-[#1B2F55]/85"
                     }`}
                   >
@@ -64,7 +64,7 @@ const LoginPage = () => {
                   Acesso Administrativo
                 </h1>
                 <p
-                  className={`mt-3 text-[13px] leading-[1.7] ${
+                  className={`mt-3 text-sm leading-[1.7] ${
                     theme === "dark" ? "text-white/70" : "text-[#1B2F55]/60"
                   }`}
                 >
@@ -75,7 +75,7 @@ const LoginPage = () => {
                 {error ? (
                   <div
                     role="alert"
-                    className={`mt-6 rounded-[8px] border px-3.5 py-2.5 text-[12px] leading-relaxed ${
+                    className={`mt-6 rounded-[8px] border px-3.5 py-2.5 text-sm leading-relaxed ${
                       theme === "dark"
                         ? "border-red-500/25 bg-red-500/10 text-red-200"
                         : "border-red-400/30 bg-red-50 text-red-700"
@@ -89,14 +89,14 @@ const LoginPage = () => {
                 <button
                   type="button"
                   onClick={handleMicrosoftLogin}
-                  className="mt-7 w-full h-[48px] rounded-[10px] bg-[#F59E0B] text-[#0B1B3B] hover:bg-[#d97706] font-semibold text-[13px] shadow-[0_10px_24px_rgba(245,158,11,0.25)] flex items-center justify-center gap-3 transition-colors cursor-pointer"
+                  className="mt-7 w-full min-h-12 rounded-[10px] bg-[#F59E0B] text-[#0B1B3B] hover:bg-[#d97706] font-semibold text-sm shadow-[0_10px_24px_rgba(245,158,11,0.25)] flex items-center justify-center gap-3 transition-colors cursor-pointer"
                 >
                   <MicrosoftIcon />
                   Entrar com a conta Microsoft (IFC)
                 </button>
 
-                <p className={`mt-6 text-[12px] leading-relaxed ${theme === "dark" ? "text-white/55" : "text-[#1B2F55]/65"}`}>
-                  O acesso é concedido automaticamente para contas institucionais autorizadas (<code className="text-[11px] font-mono">@ifc.edu.br</code>).
+                <p className={`mt-6 text-sm leading-relaxed ${theme === "dark" ? "text-white/55" : "text-[#1B2F55]/65"}`}>
+                  O acesso é concedido automaticamente para contas institucionais autorizadas (<code className="text-xs font-mono">@ifc.edu.br</code>).
                 </p>
               </div>
 

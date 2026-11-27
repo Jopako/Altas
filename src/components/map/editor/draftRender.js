@@ -30,7 +30,7 @@ export function createDraftRenderer(map) {
         keyboard: false,
         icon: L.divIcon({
           className: '',
-          html: `<div style="width:18px;height:18px;border-radius:999px;border:2px solid #fff;background:#0ea5e9;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:700;">${index + 1}</div>`,
+          html: `<div style="width:18px;height:18px;border-radius:999px;border:2px solid #fff;background:#0ea5e9;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700;">${index + 1}</div>`,
           iconSize: [18, 18],
           iconAnchor: [9, 9],
         }),

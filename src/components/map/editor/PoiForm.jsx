@@ -191,7 +191,7 @@ export function PoiForm({
           <label className={`${labelStyle} text-blue-500 dark:text-blue-400 font-bold flex items-center justify-between`}>
             <span>Conectar ao outro piso (conectaPara):</span>
           </label>
-          <p className="text-[11px] opacity-75 leading-relaxed">
+          <p className="text-xs opacity-75 leading-relaxed">
             Informe o ID ou nome do ponto no outro andar correspondente a esta escada/elevador (ex: <code className="font-mono">escada-s-1</code>).
           </p>
           <input
@@ -331,7 +331,7 @@ export function PoiForm({
             </div>
 
             <div className="w-full text-center">
-              <span className="text-[11px] block truncate px-2 py-1 rounded bg-black/5 dark:bg-white/5 text-gray-400 font-mono">
+              <span className="text-xs block truncate px-2 py-1 rounded bg-black/5 dark:bg-white/5 text-gray-400 font-mono">
                 {qrUrl}
               </span>
             </div>

@@ -21,7 +21,7 @@ const InstituicoesPage = () => {
           </h1>
 
           <h2
-            className={`mt-3 text-[14px] sm:text-[16px] font-semibold ${
+            className={`mt-3 text-sm sm:text-base font-semibold ${
               theme === "dark" ? "text-white" : "text-[#1B2F55]"
             }`}
           >
@@ -38,7 +38,7 @@ const InstituicoesPage = () => {
 
           <div className="mx-auto max-w-[980px] mt-7 sm:mt-8 text-center">
             <p
-              className={`text-[12px] sm:text-[13px] leading-[1.9] ${
+              className={`text-sm leading-[1.8] ${
                 theme === "dark" ? "text-white/75" : "text-[#1B2F55]/70"
               }`}
             >
@@ -48,7 +48,7 @@ const InstituicoesPage = () => {
               social e econômico da região.
             </p>
             <p
-              className={`mt-3 text-[12px] sm:text-[13px] leading-[1.9] ${
+              className={`mt-3 text-sm leading-[1.8] ${
                 theme === "dark" ? "text-white/75" : "text-[#1B2F55]/70"
               }`}
             >

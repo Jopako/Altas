@@ -1,7 +1,25 @@
 @import "tailwindcss";
 
+@theme {
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.6;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.65;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.75rem;
+}
+
 html {
   scroll-behavior: smooth;
+}
+
+body {
+  font-size: 1.125rem;
+  line-height: 1.6;
 }
 
 :focus-visible {
@@ -34,7 +52,7 @@ html {
 
 /* 1. O texto por dentro do balão */
 .leaflet-tooltip.poi-label {
-  font-size: calc(13px * var(--label-scale, 1));
+  font-size: max(14px, calc(16px * var(--label-scale, 1)));
   font-weight: 700;
   color: #132b45;
   white-space: normal;

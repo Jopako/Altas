@@ -19,51 +19,43 @@ function HomePage() {
         tabIndex="-1"
         className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-5 sm:px-6"
       >
-        <div className="w-full max-w-[800px] py-8 sm:py-12 md:py-14">
-          <p
-            className={`text-xs sm:text-sm font-semibold tracking-[0.16em] sm:tracking-[0.2em] uppercase mb-5 ${
-              theme === "dark" ? "text-white/45" : "text-[#1B2F55]/50"
-            }`}
-          >
-            Mapeamento institucional inclusivo
-          </p>
-          <h1
-            className={`font-extrabold text-[clamp(2rem,5vw,56px)] leading-[1.12] tracking-[-0.02em] mx-auto ${
-              theme === "dark" ? "text-white" : "text-[#182A4C]"
-            }`}
-          >
-            Mapeamento institucional acessível a todas as pessoas
-          </h1>
-          <p
-            className={`mt-6 sm:mt-8 text-base sm:text-lg leading-[1.8] max-w-[640px] mx-auto ${
-              theme === "dark" ? "text-white/80" : "text-[#1B2F55]/70"
-            }`}
-          >
-            O ALTAS ajuda estudantes, profissionais e visitantes a encontrar e
-            conhecer os espaços da instituição. Acreditamos que informação
-            clara e acesso aos ambientes são parte essencial da inclusão.
-          </p>
-          <p
-            className={`mt-4 text-base leading-[1.8] max-w-[640px] mx-auto ${
-              theme === "dark" ? "text-white/80" : "text-[#1B2F55]/70"
-            }`}
-          >
-            Estamos aprimorando a experiência com base nas diretrizes de
-            acessibilidade W3C/WCAG, considerando navegação por teclado,
-            legibilidade e diferentes dispositivos e necessidades.
-          </p>
-          <div className="mt-8">
-            <button
-              className={`w-full sm:w-auto min-h-12 text-white font-semibold px-8 py-3 rounded-full text-base transition-colors cursor-pointer ${
-                theme === "dark"
-                  ? "bg-[#2563EB] hover:bg-[#1d4ed8]"
-                  : "bg-[#3F64A6] hover:bg-[#2F5EA8]"
+        <div className="relative w-full max-w-[800px] py-8 sm:py-12 md:py-14">
+          <div className="relative z-10">
+            <p
+              className={`text-xs sm:text-sm font-semibold tracking-[0.16em] sm:tracking-[0.2em] uppercase mb-5 ${
+                theme === "dark" ? "text-white/45" : "text-[#1B2F55]/50"
               }`}
-              onClick={() => navigate("/conheca-altas")}
-              type="button"
             >
-              Conheça o ALTAS
-            </button>
+              Orientação inclusiva no campus
+            </p>
+            <h1
+              className={`font-extrabold text-[clamp(2rem,5vw,56px)] leading-[1.12] tracking-[-0.02em] mx-auto ${
+                theme === "dark" ? "text-white" : "text-[#182A4C]"
+              }`}
+            >
+              Mapeamento acessível do campus
+            </h1>
+            <p
+              className={`mt-6 sm:mt-8 text-base sm:text-lg leading-[1.8] max-w-[640px] mx-auto ${
+                theme === "dark" ? "text-white/80" : "text-[#1B2F55]/70"
+              }`}
+            >
+              Encontre salas, serviços e rotas em uma experiência mais clara
+              para diferentes necessidades.
+            </p>
+            <div className="mt-8 flex justify-center">
+              <button
+                className={`w-auto min-h-12 text-white font-semibold px-5 sm:px-8 py-3 rounded-full text-base transition-colors cursor-pointer ${
+                  theme === "dark"
+                    ? "bg-[#2563EB]/85 sm:bg-[#2563EB] hover:bg-[#1d4ed8]/90 sm:hover:bg-[#1d4ed8]"
+                    : "bg-[#3F64A6]/85 sm:bg-[#3F64A6] hover:bg-[#2F5EA8]/90 sm:hover:bg-[#2F5EA8]"
+                }`}
+                onClick={() => navigate("/conheca-altas")}
+                type="button"
+              >
+                Conheça o ALTAS
+              </button>
+            </div>
           </div>
         </div>
       </main>
@@ -116,7 +108,7 @@ function HomeBackground({ theme }) {
       </svg>
 
       <div
-        className="absolute left-0 right-0 bottom-[40px] origin-bottom-left scale-[0.84] sm:scale-[0.88] md:scale-[0.92] lg:scale-100"
+        className="absolute left-[-70px] bottom-[78px] w-[120%] origin-bottom-left scale-100 md:left-0 md:right-0 md:bottom-[40px] md:w-full md:origin-bottom-left md:scale-[0.92] lg:scale-100"
         style={{ aspectRatio: "1600 / 780" }}
         aria-hidden="true"
       >

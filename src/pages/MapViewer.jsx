@@ -344,7 +344,7 @@ export default function MapViewer() {
                 <span className="truncate pr-2">{workspace.blockMeta?.[blocoAtivo]?.name || blocoAtivo}</span>
                 <button
                   onClick={() => handleBlocoClick(null)}
-                  className="text-[11px] underline opacity-70 hover:opacity-100 cursor-pointer whitespace-nowrap"
+                  className="text-xs underline opacity-70 hover:opacity-100 cursor-pointer whitespace-nowrap"
                 >
                   Ver todos
                 </button>

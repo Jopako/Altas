@@ -68,7 +68,7 @@ export function PoiCardList({ theme, pois, poiSelecionado, onSelectPoi, onOuvir 
                   <p className={`text-sm font-semibold truncate ${isDark ? 'text-white' : 'text-[#1B2F55]'}`}>
                     {props.name || 'Sem nome'}
                   </p>
-                  <p className={`text-[11px] ${isDark ? 'text-white/40' : 'text-[#1B2F55]/40'}`}>
+                  <p className={`text-xs ${isDark ? 'text-white/40' : 'text-[#1B2F55]/40'}`}>
                     {kind}
                   </p>
                 </div>

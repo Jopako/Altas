@@ -1,7 +1,6 @@
 /**
- * apiConfig.js — Centraliza a resolução dinâmica do endereço da API (backend).
- * Garante que em dispositivos móveis na mesma rede Wi-Fi o frontend acesse o backend no IP correto,
- * em vez de apontar para localhost:3000 (que no celular seria ele mesmo).
+ * In development, use the page origin so Vite can proxy API and upload requests
+ * to the backend, including when the page is opened from another device.
  */
 export function getApiBase() {
   if (import.meta.env.VITE_API_BASE) {
@@ -9,6 +8,9 @@ export function getApiBase() {
   }
   if (import.meta.env.VITE_API_URL) {
     return import.meta.env.VITE_API_URL;
+  }
+  if (import.meta.env.DEV && typeof window !== 'undefined') {
+    return window.location.origin;
   }
   if (typeof window !== 'undefined' && window.location?.hostname) {
     return `http://${window.location.hostname}:3000`;

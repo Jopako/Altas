@@ -118,7 +118,7 @@ export function EditorCanvas({ theme, mapData, activeBlockId, selectLayer, selec
             position={[y, x]}
             icon={L.divIcon({
               className: "",
-              html: `<span style="display:grid;place-items:center;width:24px;height:24px;border:2px solid white;border-radius:50%;background:#D97706;color:white;font-size:12px;font-weight:700;box-shadow:0 1px 5px #0008">${index + 1}</span>`,
+              html: `<span style="display:grid;place-items:center;width:24px;height:24px;border:2px solid white;border-radius:50%;background:#D97706;color:white;font-size:14px;font-weight:700;box-shadow:0 1px 5px #0008">${index + 1}</span>`,
               iconSize: [24, 24],
               iconAnchor: [12, 12],
             })}

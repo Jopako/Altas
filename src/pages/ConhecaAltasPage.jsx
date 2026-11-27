@@ -48,7 +48,7 @@ const classNames = (...classes) => classes.filter(Boolean).join(" ");
 
 const panelStyles = (theme) =>
   classNames(
-    "rounded-[40px] border p-8 shadow-[0_22px_70px_rgba(15,32,68,0.12)] backdrop-blur-lg",
+    "rounded-[28px] sm:rounded-[40px] border p-5 sm:p-8 shadow-[0_22px_70px_rgba(15,32,68,0.12)] backdrop-blur-lg",
     theme === "dark"
       ? "border-white/10 bg-white/5"
       : "border-[#2F5EA8]/15 bg-white/95",
@@ -71,7 +71,7 @@ const ConhecaAltasPage = () => {
     >
       <PageHeader theme={theme} setTheme={setTheme} />
 
-      <main className="relative z-10 flex-1 min-h-0 px-6 sm:px-10 lg:px-16 flex flex-col">
+      <main className="relative z-10 flex-1 min-h-0 px-4 sm:px-8 lg:px-16 flex flex-col">
         <IntroSection theme={theme} />
         <HighlightsSection theme={theme} />
         <HowToSection theme={theme} />
@@ -136,9 +136,9 @@ function ConhecaAltasBackground({ theme }) {
 
 function Card({ title, description }) {
   return (
-    <article className="rounded-[32px]  border p-5 shadow-[0_14px_40px_rgba(15,32,68,0.08)] bg-white/90 border-[#2F5EA8]/10">
-      <h3 className="text-[18px] font-semibold text-[#1B2F55]">{title}</h3>
-      <p className="mt-3 text-[14px] leading-[1.75] text-[#1B2F55]/70">
+    <article className="rounded-[24px] sm:rounded-[32px] border p-4 sm:p-5 shadow-[0_14px_40px_rgba(15,32,68,0.08)] bg-white/90 border-[#2F5EA8]/10">
+      <h3 className="text-lg font-semibold text-[#1B2F55]">{title}</h3>
+      <p className="mt-3 text-sm leading-[1.75] text-[#1B2F55]/70">
         {description}
       </p>
     </article>
@@ -149,18 +149,18 @@ function StepCard({ number, title, text, theme }) {
   return (
     <article
       className={classNames(
-        "rounded-[32px] border p-6 text-center shadow-[0_14px_40px_rgba(15,32,68,0.08)]",
+        "rounded-[24px] sm:rounded-[32px] border p-5 sm:p-6 text-center shadow-[0_14px_40px_rgba(15,32,68,0.08)]",
         theme === "dark"
           ? "border-white/10 bg-white/5"
           : "border-[#2F5EA8]/15 bg-white",
       )}
     >
-      <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#F59E0B] text-[15px] font-bold text-[#0B1B3B]">
+      <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#F59E0B] text-base font-bold text-[#0B1B3B]">
         {number}
       </span>
       <h3
         className={classNames(
-          "mt-5 text-[18px] font-semibold",
+          "mt-5 text-lg font-semibold",
           textPrimary(theme),
         )}
       >
@@ -168,7 +168,7 @@ function StepCard({ number, title, text, theme }) {
       </h3>
       <p
         className={classNames(
-          "mt-3 text-[14px] leading-[1.8]",
+          "mt-3 text-sm leading-[1.8]",
           textSecondary(theme),
         )}
       >
@@ -183,7 +183,7 @@ function IntroSection({ theme }) {
     <section className="pt-8 sm:pt-10 md:pt-12 text-center">
       <p
         className={classNames(
-          "text-[11px] font-semibold tracking-[0.28em] uppercase",
+          "text-xs font-semibold tracking-[0.28em] uppercase",
           textMuted(theme),
         )}
       >
@@ -194,7 +194,7 @@ function IntroSection({ theme }) {
       </h1>
       <p
         className={classNames(
-          "mt-4 max-w-[760px] mx-auto text-[14px] sm:text-[15px] leading-[1.85]",
+          "mt-4 max-w-[760px] mx-auto text-sm sm:text-base leading-[1.85]",
           textSecondary(theme),
         )}
       >
@@ -208,13 +208,13 @@ function IntroSection({ theme }) {
 
 function HighlightsSection({ theme }) {
   return (
-    <section className="mt-12">
+    <section className="mt-8 sm:mt-12">
       <div className="mx-auto max-w-[1180px] grid gap-8 xl:grid-cols-[1.1fr_0.9fr] items-stretch">
         <div className={panelStyles(theme)}>
      
           <h2
             className={classNames(
-              "mt-6 text-[28px] font-extrabold tracking-[-0.03em]",
+              "mt-6 text-2xl font-extrabold tracking-[-0.03em]",
               textPrimary(theme),
             )}
           >
@@ -222,7 +222,7 @@ function HighlightsSection({ theme }) {
           </h2>
           <p
             className={classNames(
-              "mt-4 max-w-[760px] text-[15px] leading-[1.85]",
+              "mt-4 max-w-[760px] text-base leading-[1.85]",
               textSecondary(theme),
             )}
           >
@@ -243,7 +243,7 @@ function HighlightsSection({ theme }) {
      
           <h2
             className={classNames(
-              "mt-6 text-[28px] font-extrabold",
+              "mt-6 text-2xl font-extrabold",
               textPrimary(theme),
             )}
           >
@@ -251,7 +251,7 @@ function HighlightsSection({ theme }) {
           </h2>
           <p
             className={classNames(
-              "mt-4 text-[15px] leading-[1.85]",
+              "mt-4 text-base leading-[1.85]",
               textSecondary(theme),
             )}
           >
@@ -262,7 +262,7 @@ function HighlightsSection({ theme }) {
 
           <ul
             className={classNames(
-              "mt-8 space-y-4 text-[15px]",
+              "mt-8 space-y-4 text-base",
               textSecondary(theme),
             )}
           >
@@ -277,7 +277,13 @@ function HighlightsSection({ theme }) {
               </li>
             ))}
           </ul>
-                      <img src={Info} alt="infos" className="w-90 h-70 pt-15 pl-22" />
+          <img
+            src={Info}
+            alt="Informações sobre o ALTAS"
+            className="mt-8 mx-auto block h-auto w-full max-w-lg object-contain"
+            loading="lazy"
+            decoding="async"
+          />
 
         </div>
 
@@ -291,17 +297,17 @@ function HighlightsSection({ theme }) {
 
 function HowToSection({ theme }) {
   return (
-    <section className="mt-12">
+    <section className="mt-8 sm:mt-12">
       <div
         className={classNames(
           panelStyles(theme),
-          "mx-auto max-w-[980px] px-8 py-10",
+          "mx-auto max-w-[980px] px-5 py-7 sm:px-8 sm:py-10",
         )}
       >
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <h2
             className={classNames(
-              "text-[26px] font-extrabold",
+              "text-2xl font-extrabold",
               textPrimary(theme),
             )}
           >
@@ -309,7 +315,7 @@ function HowToSection({ theme }) {
           </h2>
           <p
             className={classNames(
-              "max-w-[540px] text-[14px] leading-[1.8]",
+              "max-w-[540px] text-sm leading-[1.8]",
               textSecondary(theme),
             )}
           >

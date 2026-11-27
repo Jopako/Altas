@@ -47,7 +47,7 @@ export function useIndoorRoute(mapData, navOrigem, navDestino, somenteAcessivel)
       setRotaSegmentos([]);
       setTransicoesVerticais([]);
       setRotaTexto('');
-      setRotaErro('Origem e destino são o mesmo local.');
+      setRotaErro('Escolha locais diferentes para traçar a rota.');
       setDistanciaMetros(null);
       return;
     }
@@ -63,7 +63,7 @@ export function useIndoorRoute(mapData, navOrigem, navDestino, somenteAcessivel)
       setTransicoesVerticais([]);
       setRotaTexto('');
       setRotaErro(
-        `Marque o ponto de acesso de "${targetMissingEntry.name}" no editor para calcular a rota.`
+        `Não há uma rota disponível para "${targetMissingEntry.name || 'este local'}" no momento. Escolha outro local ou consulte a equipe do campus.`
       );
       setDistanciaMetros(null);
       return;
@@ -86,7 +86,7 @@ export function useIndoorRoute(mapData, navOrigem, navDestino, somenteAcessivel)
       setRotaSegmentos([]);
       setTransicoesVerticais([]);
       setRotaTexto('');
-      setRotaErro('Nenhum corredor foi desenhado neste mapa ainda.');
+      setRotaErro('As rotas para este bloco ainda não estão disponíveis. Escolha outro local ou consulte a equipe do campus.');
       setDistanciaMetros(null);
       return;
     }
@@ -103,7 +103,7 @@ export function useIndoorRoute(mapData, navOrigem, navDestino, somenteAcessivel)
       setRotaSegmentos([]);
       setTransicoesVerticais([]);
       setRotaTexto('');
-      setRotaErro('Não foi possível localizar origem ou destino no grafo.');
+      setRotaErro('Não foi possível calcular a rota com as informações disponíveis. Escolha outros locais ou consulte a equipe do campus.');
       setDistanciaMetros(null);
       return;
     }
@@ -122,8 +122,8 @@ export function useIndoorRoute(mapData, navOrigem, navDestino, somenteAcessivel)
       setRotaTexto('');
       setRotaErro(
         somenteAcessivel
-          ? 'Não há rota acessível entre esses pontos.'
-          : 'Não foi possível calcular uma rota entre esses pontos.'
+          ? 'Não foi encontrada uma rota acessível entre os locais selecionados. Tente outra combinação ou consulte a equipe do campus.'
+          : 'Não foi encontrada uma rota entre os locais selecionados. Tente outra combinação ou consulte a equipe do campus.'
       );
       setDistanciaMetros(null);
       return;

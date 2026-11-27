@@ -102,6 +102,34 @@ npm run dev
 ```
 *Acesse o frontend em: `http://localhost:5173`*
 
+### Publicar com Tailscale (sem Docker)
+
+O Tailscale roda no computador, fora do Docker. No ALTAS, o Vite recebe as
+requisições na porta `5173` e encaminha `/api` e `/uploads` ao backend local na
+porta `3000`. Assim, o navegador usa a URL HTTPS do Tailscale; o backend continua
+acessando o MongoDB configurado em `server/.env` e os arquivos locais em
+`server/uploads/images`. O banco e o sistema de arquivos não ficam expostos
+diretamente à tailnet.
+
+1. Inicie o backend em um terminal:
+   ```bash
+   cd server && npm run dev
+   ```
+2. Inicie o frontend, na raiz do projeto, em outro terminal:
+   ```bash
+   npm run dev
+   ```
+3. Com o Tailscale instalado e conectado à tailnet, publique o frontend:
+   ```bash
+   sudo tailscale serve --bg 5173
+   tailscale serve status
+   ```
+
+Use a URL HTTPS exibida por `tailscale serve status`. Esse modo é privado: cada
+dispositivo que acessar a apresentação precisa estar conectado à mesma tailnet.
+Mantenha o computador ligado e os dois processos do ALTAS em execução durante a
+apresentação. Para parar de publicar, execute `sudo tailscale serve reset`.
+
 ---
 
 ## Variáveis de Ambiente Essenciais (Backend - `server/.env`)
