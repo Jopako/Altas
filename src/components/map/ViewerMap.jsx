@@ -2,6 +2,7 @@
  * ViewerMap — Canvas Leaflet do visualizador indoor (Workspace).
  */
 import { MapContainer } from 'react-leaflet';
+import { useMemo } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { computeWorkspaceBounds, processRouteForDisplay, filterByBlock } from '../../lib/workspaceUtils';
@@ -16,6 +17,8 @@ import { MapAreas } from './viewer/MapAreas';
 import { MapPoints } from './viewer/MapPoints';
 import { MapRoute } from './viewer/MapRoute';
 
+const EMPTY_BLOCK_META = {};
+
 export function ViewerMap({
   theme, workspace, blocoAtivo, onBlocoClick,
   corredores, areas, pontos,
@@ -23,8 +26,9 @@ export function ViewerMap({
   rotaSegmentos = [], transicoesVerticais = [],
   poiLayersRef, handlePoiClickRef, poiSelecionado, isRoutePanelOpen,
 }) {
-  const blockMeta = workspace?.blockMeta || {};
-  const workspaceBounds = computeWorkspaceBounds(blockMeta);
+  const blockMeta = workspace?.blockMeta;
+  const blockMetaForMap = blockMeta ?? EMPTY_BLOCK_META;
+  const workspaceBounds = useMemo(() => computeWorkspaceBounds(blockMeta), [blockMeta]);
 
   // Lógica multi-piso: isolar segmento correspondente ao andar ativo
   let pontosExibicao = rotaPontos;
@@ -72,11 +76,16 @@ export function ViewerMap({
       >
         <InvalidateMapSize />
         <FundoEsquematico theme={theme} bounds={workspaceBounds} />
-        <MapCameraController blocoAtivo={blocoAtivo} blockMeta={blockMeta} workspaceBounds={workspaceBounds} />
+        <MapCameraController
+          blocoAtivo={blocoAtivo}
+          blockMeta={blockMetaForMap}
+          workspaceBounds={workspaceBounds}
+          hasRoute={Boolean(rotaPontos?.length || rotaSegmentos.length)}
+        />
         <ZoomScaledLabels />
         <FocusPoi poi={poiSelecionado} />
 
-        <MapBlocks blockMeta={blockMeta} blocoAtivo={blocoAtivo} isRoutePanelOpen={isRoutePanelOpen} onBlocoClick={onBlocoClick} />
+        <MapBlocks blockMeta={blockMetaForMap} blocoAtivo={blocoAtivo} isRoutePanelOpen={isRoutePanelOpen} onBlocoClick={onBlocoClick} />
         <MapCorridors corredores={filterByBlock(corredores, blocoAtivo)} />
         <MapAreas areas={filterByBlock(areas, blocoAtivo)} {...poiProps} />
         <MapPoints pontos={filterByBlock(pontos, blocoAtivo)} {...poiProps} />

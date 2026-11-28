@@ -15,6 +15,7 @@ import { PoiCardList } from "../components/map/PoiCardList";
 import { RoutePanel } from "../components/map/RoutePanel";
 import { BackIcon } from "../components/icons/Icons";
 import { PoiExpandedModal } from "../components/map/PoiExpandedModal";
+import { findQrFeature, resolveCheckpointOrigin } from "../lib/routeCheckpoint";
 
 export default function MapViewer() {
   const [searchParams] = useSearchParams();
@@ -110,17 +111,10 @@ export default function MapViewer() {
 
     // 1. Encontra o POI escaneado
     const allFeatures = workspace.features?.features || (Array.isArray(workspace.features) ? workspace.features : []);
-    const poiEscaneado = allFeatures.find((f) => {
-      const id = f.properties?.id || f.id;
-      return String(id) === String(poiIdUrl);
-    });
+    const poiEscaneado = findQrFeature(allFeatures, poiIdUrl, blocoUrl);
     if (!poiEscaneado) return;
 
     processedPoiRef.current = poiIdUrl;
-
-    // 2. Abre as informações do ponto escaneado
-    setPoiSelecionado(poiEscaneado);
-    setPoiExpandido(poiEscaneado);
 
     // 3. Recupera o destino salvo (se existir)
     const savedDestino = (() => {
@@ -132,33 +126,17 @@ export default function MapViewer() {
       }
     })();
 
-    // Suporte a transição multi-piso na escada/elevador (Etapa 8):
-    // Se escanear escada/elevador com conectaPara e o destino salvo estiver no piso conectado,
-    // transiciona a origem e o bloco ativo diretamente para o andar conectado.
-    let pontoOrigemFinal = poiEscaneado;
-    let blocoFinal = poiEscaneado.properties?.blockId || blocoUrl;
-
-    if (
-      savedDestino &&
-      poiEscaneado.properties?.conectaPara &&
-      (poiEscaneado.properties?.tipo === 'escada' || poiEscaneado.properties?.tipo === 'elevador')
-    ) {
-      const pontoConectado = allFeatures.find(
-        (f) =>
-          f.properties?.id === poiEscaneado.properties?.conectaPara ||
-          f.properties?.name === poiEscaneado.properties?.conectaPara
-      );
-      const destinoBlockId = savedDestino.feature?.properties?.blockId;
-
-      if (pontoConectado && destinoBlockId === pontoConectado.properties?.blockId) {
-        pontoOrigemFinal = pontoConectado;
-        blocoFinal = pontoConectado.properties?.blockId;
-      }
-    }
+    // When a stair QR is scanned mid-route, continue from its paired stair if
+    // that is on the same floor as the saved destination.
+    const checkpoint = resolveCheckpointOrigin(poiEscaneado, allFeatures, savedDestino);
+    const pontoOrigemFinal = checkpoint.feature;
+    const blocoFinal = checkpoint.blockId || blocoUrl;
 
     if (blocoFinal) {
       setBlocoAtivo(blocoFinal);
     }
+
+    setPoiSelecionado(pontoOrigemFinal);
 
     const center = getFeatureCenter(pontoOrigemFinal);
     const navOrigemObj = {
@@ -171,12 +149,16 @@ export default function MapViewer() {
 
     if (!savedDestino) {
       // CENÁRIO A: Primeiro scan. Define como Origem e abre rota para escolher destino.
+      setPoiExpandido(pontoOrigemFinal);
       setNavOrigem(navOrigemObj);
       setAlvoAtivo("destino");
       setIsRoutePanelOpen(true);
     } else {
       // CENÁRIO B: Já tem um destino, escaneou um QR intermediário, escada ou final.
-      if (String(savedDestino.id) === String(poiEscaneado.properties?.id)) {
+      setPoiExpandido(null);
+      const savedDestinoId = savedDestino.id ?? savedDestino.feature?.properties?.id ?? savedDestino.feature?.id;
+      const poiEscaneadoId = poiEscaneado.properties?.id ?? poiEscaneado.id;
+      if (String(savedDestinoId) === String(poiEscaneadoId)) {
         // ELE CHEGOU!
         alert(`Você chegou ao seu destino: ${poiEscaneado.properties?.name || "Destino"}!`);
         setNavDestino(null);

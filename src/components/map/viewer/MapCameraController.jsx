@@ -3,14 +3,17 @@ import { useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { getRotatedBlockBounds } from '../../../lib/blockTransform';
 
-export function MapCameraController({ blocoAtivo, blockMeta, workspaceBounds }) {
+export function MapCameraController({ blocoAtivo, blockMeta, workspaceBounds, hasRoute }) {
   const map = useMap();
   const lastAction = useRef("");
 
   useEffect(() => {
+    let timer;
+    let cancelled = false;
+
     const executarAcao = () => {
       map.invalidateSize();
-      if (map.getSize().x < 40) return;
+      if (cancelled || hasRoute || map.getSize().x < 40) return;
 
       if (blocoAtivo) {
         const meta = blockMeta?.[blocoAtivo];
@@ -39,7 +42,8 @@ export function MapCameraController({ blocoAtivo, blockMeta, workspaceBounds }) 
         const actionKey = "workspace-overview";
         if (lastAction.current !== actionKey) {
           lastAction.current = actionKey;
-          setTimeout(() => {
+          timer = window.setTimeout(() => {
+            if (cancelled || hasRoute) return;
             map.fitBounds(workspaceBounds, { padding: [40, 40], animate: false });
           }, 100);
         }
@@ -47,10 +51,14 @@ export function MapCameraController({ blocoAtivo, blockMeta, workspaceBounds }) 
     };
 
     map.whenReady(() => {
-      setTimeout(executarAcao, 150);
+      timer = window.setTimeout(executarAcao, 150);
     });
 
-  }, [map, blocoAtivo, blockMeta, workspaceBounds]);
+    return () => {
+      cancelled = true;
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [map, blocoAtivo, blockMeta, workspaceBounds, hasRoute]);
 
   return null;
 }

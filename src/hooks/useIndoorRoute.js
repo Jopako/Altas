@@ -12,6 +12,7 @@ import {
   toPoint,
 } from '../lib/graph';
 import { normalizeEntryPoints } from '../lib/entryPoints';
+import { formatVerticalTransitionInstruction } from '../lib/routeInstructions';
 
 const ESCALA_METROS = 0.1;
 
@@ -266,9 +267,13 @@ export function useIndoorRoute(mapData, navOrigem, navDestino, somenteAcessivel)
         const dist1 = Math.round(seg1.distanciaMetros);
         const dist2 = Math.round(seg2.distanciaMetros);
         const destBlockNome = mapData?.blockMeta?.[tr.toBlockId]?.name || tr.toBlockId || 'Andar Superior';
-        const verboSubida = tr.tipo === 'elevador' ? 'Pegue o elevador para' : 'Suba para';
+        const transicaoTexto = formatVerticalTransitionInstruction({
+          tipo: tr.tipo,
+          destinationStairName: tr.toName,
+          destinationBlockName: destBlockNome,
+        });
 
-        setRotaTexto(`Vá até a ${tr.fromName} por cerca de ${dist1} metros. ${verboSubida} o ${destBlockNome}. Siga por mais ${dist2} metros até ${navDestino.name}.`);
+        setRotaTexto(`Vá até a ${tr.fromName} por cerca de ${dist1} metros. ${transicaoTexto} Siga por mais ${dist2} metros até ${navDestino.name}.`);
       } else {
         setRotaTexto(`Rota de ${navOrigem.name} até ${navDestino.name} traçada no mapa com cerca de ${Math.round(totalDistMetros)} metros.`);
       }
