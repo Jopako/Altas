@@ -22,7 +22,7 @@ O resultado é um protótipo funcional. Houve conversa e levantamento de requisi
 - **Corredores automáticos**: O eixo desenhado no mapa gera uma faixa/borda visual automaticamente. Eixos próximos podem ser conectados no grafo quando suas faixas se encontram; não é necessário desenhar um polígono de corredor para cada trecho.
 - **QR Codes de locais**: O editor gera QR Codes para pontos de interesse. A leitura abre o local no visualizador e pode orientar a troca de pavimento em uma conexão vertical.
 - **Editor de Mapas e POIs (`MapEditor` / `MapPoiEditor`)**: Ferramentas vetoriais para desenhar camadas, polígonos, blocos, pontos de interesse e gerenciar fotos/mídias associadas.
-- **Gestão de Workspaces e Autenticação**: Organização de mapas em workspaces (públicos ou privados), com login unificado via OAuth (Google) e controle de permissões.
+- **Gestão de Workspaces e Autenticação**: Organização de mapas em workspaces (públicos ou privados), com login via OAuth da Microsoft e controle de permissões.
 - **Backend Modular**: API em Node.js/Express documentada com Swagger (`/api-docs`), persistência no MongoDB e upload local de mídias.
 
 ### Preparar um mapa para calcular rotas
@@ -147,17 +147,61 @@ conforme o modo ativo.
 
 ---
 
-## Variáveis de Ambiente Essenciais (Backend - `server/.env`)
+## Variáveis de ambiente
+
+Mantenha os arquivos `.env` locais fora do Git. O backend lê `server/.env`; o
+Vite lê as variáveis `VITE_` do `.env` na raiz. Não compartilhe nem registre
+segredos (client secret, chave TTS, URI do MongoDB ou `JWT_SECRET`).
+
+### Backend (`server/.env`)
 
 ```env
 PORT=3000
 FRONTEND_URL=http://localhost:5173
-JWT_SECRET=seu_jwt_secret
-MONGO_URI=mongodb://localhost:27017/altas
+MONGO_URI=mongodb://localhost:27017
+JWT_SECRET=gere-um-segredo-aleatorio-longo
 
-# Acessibilidade (TTS)
-TTS_PROVIDER=elevenlabs # ou google
-ELEVENLABS_API_KEY=sua_chave
-ELEVENLABS_VOICE_ID=pNInz6obpgDQGcFmaJgB
-# GOOGLE_TTS_API_KEY=sua_chave (caso use o provider google)
+# Login Microsoft OAuth — Application (client) ID e Client secret Value
+MS_CLIENT_ID=seu-application-client-id
+MS_CLIENT_SECRET=seu-client-secret-value
+MS_REDIRECT_URI=http://localhost:3000/auth/microsoft/callback
+
+# Permissões: acesso por e-mail específico e/ou domínio
+AUTHORIZED_EMAILS=usuario1@ifc.edu.br,usuario2@estudantes.ifc.edu.br
+ALLOWED_DOMAINS=@ifc.edu.br,@estudantes.ifc.edu.br
+# Opcional: limita também ao(s) tenant(s) Microsoft informado(s)
+# ALLOWED_TENANT_IDS=id-do-tenant
+# Lista opcional de contas administrativas
+# ADMIN_EMAILS=admin@ifc.edu.br
+
+# TTS: use elevenlabs (padrão) ou google
+TTS_PROVIDER=elevenlabs
+ELEVENLABS_API_KEY=sua-chave-elevenlabs
+# Opcional; se omitida, o backend usa a voz padrão do projeto
+ELEVENLABS_VOICE_ID=id-da-voz
+# Para Google TTS, troque TTS_PROVIDER para google e configure:
+# GOOGLE_TTS_API_KEY=sua-chave-google
 ```
+
+`AUTHORIZED_EMAILS` e `ALLOWED_DOMAINS` aceitam listas separadas por vírgula.
+Quando `ALLOWED_TENANT_IDS` está definido, o tenant da conta também precisa
+corresponder. Configure `MS_REDIRECT_URI` com a URL exata cadastrada na plataforma
+**Web** da aplicação Microsoft. No Tailscale, substitua-a pela callback HTTPS
+indicada na seção anterior; `FRONTEND_URL` também deve ser a origem HTTPS do
+Tailscale durante a apresentação.
+
+### Frontend / Vite (`.env` na raiz)
+
+```env
+# Opcional: base usada nos QR Codes; sem ela, usa a URL da página aberta
+VITE_PUBLIC_FRONTEND_URL=http://localhost:5173
+```
+
+`VITE_PUBLIC_FRONTEND_URL` deve ser alterada para a URL HTTPS do Tailscale quando
+os QR Codes precisarem abrir a apresentação. Reinicie o Vite após alterá-la.
+`VITE_API_BASE` e `VITE_API_URL` são substituições opcionais para a origem da API;
+deixe-as sem definir no uso comum para manter o proxy same-origin. O proxy usa
+`http://localhost:3000` por padrão; para outro backend, defina `BACKEND_URL` no
+ambiente do processo Vite. No Tailscale, inicie-o com
+`FRONTEND_URL='https://<hostname-Tailscale>' npm run dev`, conforme as instruções
+anteriores.

@@ -6,8 +6,6 @@ let client;
 export async function connectDB() {
   const uri = process.env.MONGO_URI;
 
-  console.log("URI:", uri);
-
   if (!uri) {
     throw new Error("MONGO_URI não encontrada no arquivo .env");
   }
