@@ -102,33 +102,48 @@ npm run dev
 ```
 *Acesse o frontend em: `http://localhost:5173`*
 
-### Publicar com Tailscale (sem Docker)
+### Apresentar com Tailscale (sem Docker)
 
-O Tailscale roda no computador, fora do Docker. No ALTAS, o Vite recebe as
-requisições na porta `5173` e encaminha `/api` e `/uploads` ao backend local na
-porta `3000`. Assim, o navegador usa a URL HTTPS do Tailscale; o backend continua
-acessando o MongoDB configurado em `server/.env` e os arquivos locais em
-`server/uploads/images`. O banco e o sistema de arquivos não ficam expostos
-diretamente à tailnet.
+O Tailscale roda no computador que hospeda o ALTAS. O Vite atende na porta `5173`
+e encaminha `/api` e `/uploads` ao backend na porta `3000`; o backend continua
+usando o MongoDB de `server/.env` e os arquivos em `server/uploads/images`.
+O banco e a pasta de arquivos não são publicados diretamente.
 
-1. Inicie o backend em um terminal:
+1. Conecte o computador ao Tailscale (`tailscale up`). Ative MagicDNS e HTTPS
+   Certificates no painel, se ainda não estiverem ativos.
+2. Copie o nome DNS completo do computador em **Machines** no painel do
+   Tailscale. Se o serviço já estiver publicado, `tailscale serve status` ou
+   `tailscale funnel status` também mostra o endereço HTTPS. Use exatamente esse
+   hostname, sem trocar ou omitir caracteres.
+3. Configure as URLs para esse hostname:
+   - Em `server/.env`, defina `FRONTEND_URL=https://<hostname-Tailscale>` e
+     `MS_REDIRECT_URI=https://<hostname-Tailscale>/api/auth/microsoft/callback`.
+   - No `.env` da raiz, defina
+     `VITE_PUBLIC_FRONTEND_URL=https://<hostname-Tailscale>` para que os QR Codes
+     apontem para a apresentação. Reinicie o Vite após alterar variáveis `VITE_`.
+   - Cadastre a mesma callback `https://<hostname-Tailscale>/api/auth/microsoft/callback`
+     em Azure → App Registration → Authentication → Web → Redirect URIs. Mantenha
+     também a callback local já cadastrada, se o login local ainda for usado.
+4. Inicie o backend em um terminal:
    ```bash
    cd server && npm run dev
    ```
-2. Inicie o frontend, na raiz do projeto, em outro terminal:
+5. Inicie o Vite, na raiz do projeto, passando a mesma origem para o proxy:
    ```bash
-   npm run dev
+   FRONTEND_URL='https://<hostname-Tailscale>' npm run dev
    ```
-3. Com o Tailscale instalado e conectado à tailnet, publique o frontend:
-   ```bash
-   sudo tailscale serve --bg 5173
-   tailscale serve status
-   ```
+6. Escolha como publicar:
+   - **Privado, só para dispositivos da tailnet:**
+     `sudo tailscale serve --bg 5173`; confira com `tailscale serve status`.
+   - **Público, acessível por qualquer pessoa com o link:**
+     `sudo tailscale funnel --bg 5173`; confira com `tailscale funnel status`.
 
-Use a URL HTTPS exibida por `tailscale serve status`. Esse modo é privado: cada
-dispositivo que acessar a apresentação precisa estar conectado à mesma tailnet.
-Mantenha o computador ligado e os dois processos do ALTAS em execução durante a
-apresentação. Para parar de publicar, execute `sudo tailscale serve reset`.
+O Funnel publica o servidor de desenvolvimento na internet; use-o apenas se o
+acesso público for intencional e mantenha as rotas administrativas protegidas.
+No modo privado, os dispositivos que acessarem precisam estar conectados à mesma
+tailnet. Em ambos os casos, mantenha o computador, o backend e o Vite ligados.
+Para desativar, use `sudo tailscale serve reset` ou `sudo tailscale funnel reset`,
+conforme o modo ativo.
 
 ---
 
